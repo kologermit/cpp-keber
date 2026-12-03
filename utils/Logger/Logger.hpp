@@ -13,7 +13,7 @@ using std::mutex;
 
 struct Logger : InterfaceLogger {
     explicit Logger(
-        string_view path="./logs/",
+        string_view path="",
         const LoggerLevel& level=
         #ifndef NDEBUG
         DEBUG

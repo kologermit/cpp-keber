@@ -3,7 +3,7 @@ from  copy import deepcopy
 from pytubefix import YouTube
 from pytubefix.exceptions import BotDetection
 import pytubefix.innertube
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 
 class CheckOAUTH:
     def __init__(self, test_youtube_video: str, use_oauth: bool=False):
@@ -33,6 +33,8 @@ def is_logined(
     except HTTPError as exc:
         if exc.code != 428:
             raise exc
+    # except URLError as exc:
+    #     pass
     except BotDetection:
         return False
     pytubefix.innertube._default_oauth_verifier = default_oauth_verifier

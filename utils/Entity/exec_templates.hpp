@@ -2,14 +2,14 @@
 
 #include <utils/Entity/Entity.hpp>
 #include <utils/Logger/InterfaceLogger.hpp>
-#include <fmt/core.h>
+#include <fmt/format.h>
 #include <pqxx/pqxx>
 #include <vector>
 #include <stdexcept>
 
 namespace Utils::Entity {
 
-    using Logger::get_logger;
+    using Logger::logger;
     using std::pair;
     using std::make_unique;
     using std::unique_ptr;
@@ -61,7 +61,7 @@ namespace Utils::Entity {
         );
 
         #ifndef NDEBUG
-        get_logger()->debug("exec_insert::sql_query", sql_query, __FILE__, __LINE__);
+        logger->debug("exec_insert::sql_query", sql_query, __FILE__, __LINE__);
         #endif
 
         auto res = tx.exec(sql_query);
@@ -103,7 +103,7 @@ namespace Utils::Entity {
         );
 
         #ifndef NDEBUG
-        get_logger()->debug("exec_update_by_id::sql", sql_query, __FILE__, __LINE__);
+        logger->debug("exec_update_by_id::sql", sql_query, __FILE__, __LINE__);
         #endif
 
         auto res = tx.exec(sql_query);
@@ -148,7 +148,7 @@ namespace Utils::Entity {
         sql_query += ";";
 
         #ifndef NDEBUG
-        get_logger()->debug("exec_select::sql", sql_query, __FILE__, __LINE__);
+        logger->debug("exec_select::sql", sql_query, __FILE__, __LINE__);
         #endif
 
         return tx.exec(sql_query);
@@ -204,7 +204,7 @@ namespace Utils::Entity {
         }
 
         #ifndef NDEBUG
-        get_logger()->debug("exec_delete::sql", sql_query, __FILE__, __LINE__);
+        logger->debug("exec_delete::sql", sql_query, __FILE__, __LINE__);
         #endif
 
         const auto res = tx.exec(sql_query);
@@ -250,7 +250,7 @@ namespace Utils::Entity {
         }
 
         #ifndef NDEBUG
-        get_logger()->debug("exec_delete_by_ids::sql", sql_query, __FILE__, __LINE__);
+        logger->debug("exec_delete_by_ids::sql", sql_query, __FILE__, __LINE__);
         #endif
 
         const auto res = tx.exec(sql_query);

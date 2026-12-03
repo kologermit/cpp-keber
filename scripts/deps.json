@@ -246,8 +246,10 @@
     "redis-plus-plus-build": {
         "working_dir": "./build/_deps/redis-plus-plus",
         "scripts": [
-            "cmake -S . -B build -DREDIS_PLUS_PLUS_BUILD_STATIC=ON -DREDIS_PLUS_PLUS_BUILD_SHARED=OFF -DREDIS_PLUS_PLUS_BUILD_TEST=OFF -DHIREDIS_HEADER=..",
-            "cmake --build build --parallel $(($(nproc)-1))"
+            "cmake -S . -B build/Debug -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS_DEBUG=-D_GLIBCXX_DEBUG -DREDIS_PLUS_PLUS_BUILD_STATIC=ON -DREDIS_PLUS_PLUS_BUILD_SHARED=OFF -DREDIS_PLUS_PLUS_BUILD_TEST=OFF -DHIREDIS_HEADER=..",
+            "cmake --build build/Debug --parallel $(($(nproc)-1))",
+            "cmake -S . -B build/Release -DCMAKE_BUILD_TYPE=Release -DREDIS_PLUS_PLUS_BUILD_STATIC=ON -DREDIS_PLUS_PLUS_BUILD_SHARED=OFF -DREDIS_PLUS_PLUS_BUILD_TEST=OFF -DHIREDIS_HEADER=..",
+            "cmake --build build/Release --parallel $(($(nproc)-1))"
         ]
     },
     "redis-plus-plus-download-and-build": {

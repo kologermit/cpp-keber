@@ -1,4 +1,4 @@
-#include <bot/BotHandler/list_handlers.hpp>
+#include <bot/BotHandler/ListHandlers.hpp>
 #include <bot/BotHandler/Access/AccessHandler.hpp>
 #include <bot/BotHandler/Access/AccessCallbackHandler.hpp>
 #include <bot/BotHandler/CallbackDeleter/CallbackDeleterHandler.hpp>
@@ -8,7 +8,7 @@
 #include <bot/BotHandler/Start/StartHandler.hpp>
 #include <bot/BotHandler/YouTube/YouTubeHandler.hpp>
 #include <bot/BotHandler/YouTube/Media/MediaHandler.hpp>
-#include <bot/BotHandler/YouTube/Media/MediaCallbackHandler.hpp>
+#include <bot/BotHandler/YouTube/YouTubeCallbackHandler.hpp>
 #include <bot/BotHandler/YouTube/Playlist/PlaylistHandler.hpp>
 #include <bot/BotHandler/TaskTracker/TaskTrackerHandler.hpp>
 #include <bot/BotHandler/TaskTracker/Description/DescriptionHandler.hpp>
@@ -34,7 +34,7 @@ namespace Bot::BotHandler {
     using Bot::BotHandler::Start::StartHandler;
     using Bot::BotHandler::YouTube::YouTubeHandler;
     using Bot::BotHandler::YouTube::Media::MediaHandler;
-    using Bot::BotHandler::YouTube::Media::MediaCallbackHandler;
+    using Bot::BotHandler::YouTube::YouTubeCallbackHandler;
     using Bot::BotHandler::YouTube::Playlist::PlaylistHandler;
     using Bot::BotHandler::TaskTracker::TaskTrackerHandler;
     using Bot::BotHandler::TaskTracker::Description::DescriptionHandler;
@@ -66,7 +66,7 @@ namespace Bot::BotHandler {
             make_shared<AccessHandler>(),
             make_shared<YouTubeHandler>(),
             make_shared<MediaHandler>(),
-            make_shared<MediaCallbackHandler>(),
+            make_shared<YouTubeCallbackHandler>(),
             make_shared<PlaylistHandler>(),
             make_shared<CallbackDeleterHandler>(),
             make_shared<NotFoundHandler>(),

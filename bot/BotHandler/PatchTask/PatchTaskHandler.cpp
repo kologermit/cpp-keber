@@ -15,7 +15,6 @@ namespace Bot::BotHandler::PatchTask {
     using Bot::BotHandler::TaskTracker::TaskTrackerHandler;
     using pystring::split;
     using pystring::join;
-    using Utils::TGBotApi::Bot::SendMessageParameters;
     using Utils::TaskTrackerApi::Task;
     using Utils::TaskTrackerApi::string_to_state;
     using Utils::TaskTrackerApi::TaskState;
@@ -46,28 +45,21 @@ namespace Bot::BotHandler::PatchTask {
     ptrMessage PatchTaskHandler::handle(ptrContext ctx) {
         const vector<string> lines = split(ctx->message->text, "\n");
         const vector<string> first_line_words = split(lines[0], " ");
-        SendMessageParameters message_params = {
-            .chat_id = ctx->chat->id,
-            .reply_message_id = ctx->message->id,
-        };
         if (first_line_words.size() < 3 && lines.size() < 2) {
-            return ctx->bot->send_message({
-                .chat_id = ctx->chat->id,
-                .text = "Неправльное количество параметров!",
-                .reply_message_id = ctx->message->id,
-            });
+            ctx->base_message_parameters.text = "Неправльное количество параметров!";
+            return global_ctx->bot->send_message(ctx->base_message_parameters);
         }
 
         long long task_id;
         try {
             task_id = stoll(first_line_words[1]);
         } catch (const exception& exc) {
-            message_params.text = fmt::format(
+            ctx->base_message_parameters.text = fmt::format(
                 "Не получилось определить id задачи: {}. Ошибка {}",
                 first_line_words[1],
                 exc.what()
             );
-            return ctx->bot->send_message(message_params);
+            return global_ctx->bot->send_message(ctx->base_message_parameters);
         }
         optional<string_view> title;
         optional<string_view> description;
@@ -82,26 +74,27 @@ namespace Bot::BotHandler::PatchTask {
             try {
                 start_at = datetime::parse(DATE_FORMAT, lines[1]);
             } catch (const exception& exc) {
-                message_params.text = fmt::format(
+                ctx->base_message_parameters.text = fmt::format(
                     "Не получилось определить дату {}. Ошибка {}",
                     lines[1],
                     exc.what()
                 );
-                return ctx->bot->send_message(message_params);
+                return global_ctx->bot->send_message(ctx->base_message_parameters);
             }
         } else if (first_line_words[2] == "state") {
             state = string_to_state.at(lines[1]);
             if (state.value() == TaskState::UNKNOWN) {
-                message_params.text = fmt::format("Не получилось определить состоятие задачи {}", lines[1]);
-                return ctx->bot->send_message(message_params);
+                ctx->base_message_parameters.text = fmt::format(
+                    "Не получилось определить состоятие задачи {}", lines[1]);
+                return global_ctx->bot->send_message(ctx->base_message_parameters);
             }
         } else {
-            message_params.text = "Не получилось определить изменяемое поле задачи";
-            return ctx->bot->send_message(message_params);
+            ctx->base_message_parameters.text = "Не получилось определить изменяемое поле задачи";
+            return global_ctx->bot->send_message(ctx->base_message_parameters);
         }
 
         try {
-            unique_ptr<Task> patched_task = ctx->global_ctx->api->task_tracker->patch_task(
+            unique_ptr<Task> patched_task = global_ctx->api->task_tracker->patch_task(
                 task_id,
                 ctx->user->id,
                 title,
@@ -111,8 +104,8 @@ namespace Bot::BotHandler::PatchTask {
             );
             return TaskTrackerHandler::send_task(ctx, *patched_task, false);
         } catch (const exception& exc) {
-            message_params.text = fmt::format("Ошибка при обновлении задачи {}", exc.what());
-            return ctx->bot->send_message(message_params);
+            ctx->base_message_parameters.text = fmt::format("Ошибка при обновлении задачи {}", exc.what());
+            return global_ctx->bot->send_message(ctx->base_message_parameters);
         }
     }
 }

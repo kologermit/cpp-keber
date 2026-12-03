@@ -120,34 +120,6 @@ CREATE TRIGGER trigger_update_callbacks_updated_at
 EXECUTE FUNCTION update_updated_at();
 
 
-CREATE TABLE api_request_services (
-    id         BIGINT NOT NULL,
-    name       VARCHAR(255) NOT NULL,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-    UNIQUE (id)
-);
-CREATE INDEX idx_api_request_services ON api_request_services(id);
-CREATE TABLE api_requests (
-    id         SERIAL PRIMARY KEY,
-    "from"     BIGINT NOT NULL REFERENCES api_request_services(id),
-    "to"       BIGINT NOT NULL REFERENCES api_request_services(id),
-    request    JSONB NOT NULL,
-    response   JSONB NOT NULL,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    deleted_at TIMESTAMP NULL,
-
-    CONSTRAINT fk_api_request_services_from FOREIGN KEY ("from") REFERENCES api_request_services(id),
-    CONSTRAINT fk_api_request_services_to FOREIGN KEY ("to") REFERENCES api_request_services(id)
-);
-CREATE TRIGGER trigger_update_api_request_updated_at
-BEFORE UPDATE ON api_requests
-FOR EACH ROW
-EXECUTE FUNCTION update_updated_at();
-
-
-
 CREATE TABLE access_types (
     id          BIGINT NOT NULL,
     name        VARCHAR(255) NOT NULL,
@@ -188,12 +160,6 @@ FOR EACH ROW
 EXECUTE FUNCTION update_updated_at();
 
 
-CREATE TABLE result_types(
-    id          SERIAL PRIMARY KEY,
-    name        VARCHAR(255) NOT NULL,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-
 CREATE TABLE youtube_download_types(
     id          SERIAL PRIMARY KEY,
     name        VARCHAR(255) NOT NULL,
@@ -201,18 +167,28 @@ CREATE TABLE youtube_download_types(
 );
 
 CREATE TABLE youtube_downloads(
-    id         SERIAL PRIMARY KEY,
+    id         SERIAL фPRIMARY KEY,
     youtube_download_type       BIGINT NOT NULL,
-    result_type     BIGINT NOT NULL,
     youtube_audio_setting   BIGINT NULL,
     user_id    BIGINT NOT NULL,
-    url        VARCHAR(1000) NOT NULL,
+    "data"     JSON NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    downloading_start_at TIMESTAMP NULL,
+    downloading_end_at TIMESTAMP NULL,
+    merging_start_at TIMESTAMP NULL,
+    merging_end_at TIMESTAMP NULL,
+    deleted_at TIMESTAMP NULL,
     CONSTRAINT fk_youtube_download_type FOREIGN KEY (youtube_download_type) REFERENCES youtube_download_types(id),
     CONSTRAINT fk_youtube_download_result_type FOREIGN KEY (result_type) REFERENCES result_types(id),
     CONSTRAINT fk_youtube_download_youtube_audio_setting FOREIGN KEY (youtube_audio_setting) REFERENCES youtube_audio_settings(id),
     CONSTRAINT fk_youtube_download_user_id FOREIGN KEY (user_id) REFERENCES users(id)
 );
+
+CREATE TRIGGER trigger_update_youtube_downloads_updated_at
+BEFORE UPDATE ON youtube_downloads
+FOR EACH ROW
+EXECUTE FUNCTION update_updated_at();
 
 CREATE TABLE tasks(
     id         SERIAL PRIMARY KEY,

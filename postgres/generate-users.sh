@@ -9,7 +9,6 @@ echo "
         chats, chat_types, 
         messages, message_content_types,
         callbacks,
-        api_requests, api_request_services,
         accesses, access_types,
         youtube_audio_settings
     TO $BOT_USER;

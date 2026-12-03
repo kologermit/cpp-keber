@@ -19,8 +19,8 @@ services:
     ulimits:  
       nproc: 1024
       nofile:  
-        soft: 1024
-        hard: 2048
+        soft: 65535
+        hard: 65535
     logging:
       driver: "json-file"
       options:

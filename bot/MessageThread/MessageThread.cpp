@@ -1,6 +1,6 @@
 #include <bot/MessageThread/MessageThread.hpp>
 #include <bot/BotHandler/InterfaceBotHandler.hpp>
-#include <bot/BotHandler/list_handlers.hpp>
+#include <bot/BotHandler/ListHandlers.hpp>
 #include <fmt/format.h>
 #include <chrono>
 
@@ -15,6 +15,8 @@ namespace Bot::MessageThread {
     using std::chrono::milliseconds;
     using nlohmann::json;
     using Utils::TGBotApi::Types::ptrMessage;
+    using Utils::TGBotApi::Bot::SendMessageParameters;
+    using Utils::Logger::logger;
     using Bot::Entity::User::User;
     using Bot::Entity::Chat::Chat;
     using Bot::Entity::Message::Message;
@@ -29,37 +31,27 @@ namespace Bot::MessageThread {
     }
 
     void MessageThread::stop() {
-        global_context->logger->info("MESSAGE_THREAD", "Stopping message thread", __FILE__, __LINE__);
-        global_context->message_queue_cv->notify_all();
+        global_ctx->message_queue_cv->notify_all();
         _thread.request_stop();
     }
 
     void MessageThread::_worker(stop_token st) {
-        const auto logger = global_context->logger;
-        const auto db = global_context->db;
-        const auto bot = global_context->bot;
-        const auto config = global_context->config;
-        auto message_queue = global_context->message_queue;
-        auto message_queue_mutex = global_context->message_queue_mutex;
-        auto message_queue_cv = global_context->message_queue_cv;
-
-
         while (!st.stop_requested()) {
             unique_ptr<WorkerTask> task;
-            if (message_queue->empty()) {
-                unique_lock lock(*message_queue_mutex);
-                message_queue_cv->wait(lock, [&message_queue, &st]{return st.stop_requested() || !message_queue->empty();});
+            if (global_ctx->message_queue->empty()) {
+                unique_lock lock(*global_ctx->message_queue_mutex);
+                global_ctx->message_queue_cv->wait(lock, [&st]{return st.stop_requested() || !global_ctx->message_queue->empty();});
                 if (st.stop_requested()) {
                     break;
                 }
             }
             const auto start = high_resolution_clock::now();
-            task = std::move(message_queue->front());
-            message_queue->pop();
+            task = std::move(global_ctx->message_queue->front());
+            global_ctx->message_queue->pop();
 
             shared_ptr<Callback> callback = (
                 task->tg_callback_query.has_value()
-                ? db->callback->get_by_telegram_callback(task->tg_callback_query.value())
+                ? global_ctx->db->callback->get_by_telegram_callback(task->tg_callback_query.value())
                 : nullptr
             );
 
@@ -69,19 +61,18 @@ namespace Bot::MessageThread {
                 : std::move(task->tg_message.value())
             );
 
-            shared_ptr<User> user = db->user->get_by_telegram_user(*tg_message->from);
-            shared_ptr<User> bot_user = db->user->get_by_telegram_user(bot->get_user());
-            shared_ptr<Chat> chat = db->chat->get_by_telegram_chat(*tg_message->chat);
-            shared_ptr<Message> message = db->message->get_by_telegram_message(*tg_message);
+            shared_ptr<User> user = global_ctx->db->user->get_by_telegram_user(*tg_message->from);
+            shared_ptr<Chat> chat = global_ctx->db->chat->get_by_telegram_chat(*tg_message->chat);
+            shared_ptr<Message> message =global_ctx-> db->message->get_by_telegram_message(*tg_message);
 
-            auto access = db->access->get_by_user_id(user->id);
+            auto access = global_ctx->db->access->get_by_user_id(user->id);
 
-            if (!access.full && find(config->get_bot_admins(), user->id) != config->get_bot_admins().end()) {
+            if (!access.full && find(global_ctx->config->get_bot_admins(), user->id) != global_ctx->config->get_bot_admins().end()) {
                 Access admin_access;
                 admin_access.type = AccessType::FULL;
                 admin_access.user_id = user->id;
-                db->access->create(admin_access);
-                access = db->access->get_by_user_id(user->id);
+                global_ctx->db->access->create(admin_access);
+                access = global_ctx->db->access->get_by_user_id(user->id);
             }
 
             auto bot_handler_ctx = make_shared<BotHandlerContext>(BotHandlerContext{
@@ -89,12 +80,11 @@ namespace Bot::MessageThread {
                 .callback = callback,
                 .chat = chat,
                 .user = user,
-                .bot_user = bot_user,
-                .global_ctx = global_context,
-                .db = db,
                 .access = access,
-                .config = config,
-                .bot = bot,
+                .base_message_parameters = SendMessageParameters{
+                    .chat_id = chat->id,
+                    .reply_message_id = message->id,
+                },
             });
 
             ptrMessage result;
@@ -107,7 +97,7 @@ namespace Bot::MessageThread {
                     ptrMessage result_tg_message = handler->handle(bot_handler_ctx);
                     json json_result = nullptr;
                     if (result_tg_message != nullptr) {
-                        auto new_message = db->message->get_by_telegram_message(*result_tg_message);
+                        auto new_message = global_ctx->db->message->get_by_telegram_message(*result_tg_message);
                         json_result = new_message->id;
                     }
                     const auto end = high_resolution_clock::now();
@@ -128,14 +118,11 @@ namespace Bot::MessageThread {
                     task->id    ,
                     err.what()
                 ), __FILE__, __LINE__);
-                result = bot->send_message({
-                    .chat_id = chat->id,
-                    .text = fmt::format(
-                        "<b>Произошла ошибка: </b><i>{}</i>",
-                        err.what()
-                    ),
-                    .reply_message_id = message->id,
-                });
+                bot_handler_ctx->base_message_parameters.text = fmt::format(
+                    "<b>Произошла ошибка: </b><i>{}</i>",
+                    err.what()
+                );
+                result = global_ctx->bot->send_message(bot_handler_ctx->base_message_parameters);
             }
         }
     }

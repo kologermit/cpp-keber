@@ -13,8 +13,8 @@ service = None
 
 # Процедура подготовки логгера
 def init(
-        logs_dir: str='',
-        service_name: str='defaultservice',
+    logs_dir: str='',
+    service_name: str='defaultservice',
 ) -> None:
 
     # Обновление глобальных переменных

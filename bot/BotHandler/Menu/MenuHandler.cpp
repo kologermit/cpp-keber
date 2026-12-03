@@ -54,16 +54,13 @@ namespace Bot::BotHandler::Menu {
             return TaskTrackerHandler::to_task_tracker(ctx);
         }
 
-        return ctx->bot->send_message({
-            .chat_id = ctx->chat->id,
-            .text = IN_DEVELOP_PHRASE,
-            .reply_message_id = ctx->message->id,
-        });
+        ctx->base_message_parameters.text =IN_DEVELOP_PHRASE;
+        return global_ctx->bot->send_message(ctx->base_message_parameters);
     }
 
     ptrMessage MenuHandler::to_menu(shared_ptr<BotHandlerContext> ctx, string_view text) {
         ctx->user->screen = UserScreen::MENU;
-        ctx->db->user->update(*ctx->user);
+        global_ctx->db->user->update(*ctx->user);
 
         ReplyButtons buttons(3, vector<shared_ptr<ReplyButton> >(3, nullptr));
 
@@ -84,11 +81,8 @@ namespace Bot::BotHandler::Menu {
             }
         }
 
-        return ctx->bot->send_message({
-            .chat_id = ctx->chat->id,
-            .text = (text.empty() ? MENU_WORD : text.data()),
-            .reply_message_id = ctx->message->id,
-            .reply_keyboard = make_unique<ReplyKeyboard>(std::move(buttons))
-        });
+        ctx->base_message_parameters.text = (text.empty() ? MENU_WORD : text.data());
+        ctx->base_message_parameters.reply_keyboard = make_unique<ReplyKeyboard>(std::move(buttons));
+        return global_ctx->bot->send_message(ctx->base_message_parameters);
     }
 }

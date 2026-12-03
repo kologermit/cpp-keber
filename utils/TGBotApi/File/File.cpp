@@ -1,11 +1,10 @@
 #include <filesystem>
 #include <utils/TGBotApi/File/File.hpp>
-#include <fmt/core.h>
+#include <fmt/format.h>
 #include <stdexcept>
 
 namespace Utils::TGBotApi::File {
 
-    using fmt::format;
     using std::to_string;
     using std::invalid_argument;
     using std::filesystem::exists;

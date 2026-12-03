@@ -1,5 +1,5 @@
 #include <utils/Api/Api.hpp>
-#include <fmt/core.h>
+#include <fmt/format.h>
 
 #ifndef NDEBUG
 #include <utils/Logger/InterfaceLogger.hpp>
@@ -12,7 +12,7 @@ namespace Utils::Api {
     using std::runtime_error;
 
     #ifndef NDEBUG
-    using Utils::Logger::get_logger;
+    using Utils::Logger::logger;
     #endif
 
     void throw_by_status_or_error(
@@ -21,16 +21,16 @@ namespace Utils::Api {
         const Result& response
     ) {
         #ifndef NDEBUG
-        get_logger()->debug("Api::BaseUrl", base_url, __FILE__, __LINE__);
-        get_logger()->debug("Api::Path", path, __FILE__, __LINE__);
-        get_logger()->debug("Api::Error", to_string(response.error()), __FILE__, __LINE__);
+        logger->debug("Api::BaseUrl", base_url, __FILE__, __LINE__);
+        logger->debug("Api::Path", path, __FILE__, __LINE__);
+        logger->debug("Api::Error", to_string(response.error()), __FILE__, __LINE__);
         #endif
         if (response.error() != Error::Success) {
             throw runtime_error(fmt::format("Api: error {}", to_string(response.error())));
         }
         #ifndef NDEBUG
-        get_logger()->debug("Api::Status", to_string(response->status), __FILE__, __LINE__);
-        get_logger()->debug("Api::Body", response->body, __FILE__, __LINE__);
+        logger->debug("Api::Status", to_string(response->status), __FILE__, __LINE__);
+        logger->debug("Api::Body", response->body, __FILE__, __LINE__);
         #endif
         if (response->status >= 300 || response->status < 200) {
             throw runtime_error(fmt::format("Api: status {}", response->status));

@@ -121,7 +121,10 @@ RUN if command -v groupadd &> /dev/null; then \
     && touch /env.json && mkdir -p /volumes/logs /venv \
     && chown runner:runner /volumes/logs /venv /env.json \
     && chmod 755 /volumes/logs /venv /env.json
+
 COPY ./utils/Python /app/utils/Python
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD /venv/venv/bin/python3 /utils/Python/healthcheck.py http://127.0.0.1:8080/health || exit 1
 ENTRYPOINT ["/venv/venv/bin/python3", "main.py"]
 
 FROM base-python-runner AS runner-youtube-api
@@ -129,4 +132,6 @@ COPY ./youtube_api/requirements.txt /app/requirements.txt
 RUN su - runner -s /bin/sh -c "python3 -m venv /venv/venv" \
     && su - runner -s /bin/sh -c "/venv/venv/bin/pip install --upgrade pip" \
     && su - runner -s /bin/sh -c "/venv/venv/bin/pip install -r /app/requirements.txt"
+    
+
 COPY ./youtube_api /app

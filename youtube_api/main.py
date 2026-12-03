@@ -25,7 +25,10 @@ from bottle import route, run, response, request
 from pytubefix import YouTube, Channel, Playlist
 from pytubefix.exceptions import RegexMatchError, VideoUnavailable
 
-PROXIES = {"http": f"http://{PROXY_HOST}:{PROXY_PORT}"} if PROXY_HOST and PROXY_PORT > 0 else None
+PROXIES = {
+    'http': f'http://{PROXY_HOST}:{PROXY_PORT}',
+    'https': f'http://{PROXY_HOST}:{PROXY_PORT}',
+} if PROXY_HOST and PROXY_PORT > 0 else None
 MAX_CACHE_SIZE = 2000
 
 def middleware(f):
@@ -73,7 +76,7 @@ def get_playlist_dict(url: str, use_oauth: bool) -> dict:
         'playlist_url': p.playlist_url,
         'views': p.views,
         'thumbnail_url': p.thumbnail_url,
-        'video_urls': p.video_urls
+        'video_urls': list(p.video_urls)
     }
 
 @route('/video')
@@ -109,7 +112,6 @@ def health():
 def main():
     init_logger(LOGS_DIR)
     bot = BotAPI(BOT_URL, AUTH_KEY, BOT_ADMINS)
-    bot.send_message_to_admins('START SERVICE YOUTUBE API')
     if not is_logined(TEST_YOUTUBE_VIDEO, USE_OAUTH, proxies=PROXIES):
         bot.send_message_to_admins('SERVICE YOUTUBE API: oauth not logged in. Logging in and reload program')
         logger.warning({'event': 'OAUTH_NOT_LOGGED_IN', 'message': 'YouTube OAuth is not logged in. Logging in and reload program'})
@@ -118,6 +120,7 @@ def main():
                 pass
         except KeyboardInterrupt:
             return 0
+    bot.send_message_to_admins('START SERVICE YOUTUBE API')
     logger.info({'event': 'START_SERVICE', 'service': {PROJECT_NAME}, 'listen': f'{LISTEN_IP}:{LISTEN_PORT}'})
     run(host=LISTEN_IP, port=LISTEN_PORT)
     return 0

@@ -6,20 +6,21 @@
 #include <utils/BotApi/InterfaceBotApi.hpp>
 
 namespace TaskTracker {
-    using std::shared_ptr;
+    using std::unique_ptr;
     using TaskTracker::Entity::Task::InterfaceTaskRepository;
     using TaskTracker::Config::InterfaceConfig;
     using Utils::Logger::InterfaceLogger;
     using Utils::BotApi::InterfaceBotApi;
 
     struct DBContext {
-        shared_ptr<InterfaceTaskRepository> task;
+        unique_ptr<InterfaceTaskRepository> task;
     };
 
     struct GlobalContext {
-        shared_ptr<InterfaceLogger> logger;
-        shared_ptr<InterfaceConfig> config;
-        shared_ptr<DBContext> db;
-        shared_ptr<InterfaceBotApi> bot_api;
+        unique_ptr<InterfaceConfig> config;
+        unique_ptr<DBContext> db;
+        unique_ptr<InterfaceBotApi> bot_api;
     };
 }
+
+extern std::unique_ptr<TaskTracker::GlobalContext> global_ctx;

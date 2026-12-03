@@ -48,11 +48,8 @@ namespace Bot::BotHandler::NewTask {
     ptrMessage NewTaskHandler::handle(ptrContext ctx) {
         const vector<string> lines = split(ctx->message->text, "\n");
         if (lines.size() < 2) {
-            return ctx->bot->send_message({
-                .chat_id = ctx->chat->id,
-                .text = "Нет названия задачи!",
-                .reply_message_id = ctx->message->id,
-            });
+            ctx->base_message_parameters.text = "Нет названия задачи!";
+            return global_ctx->bot->send_message(ctx->base_message_parameters);
         }
         const string title = strip(lines[1]);
 
@@ -63,14 +60,12 @@ namespace Bot::BotHandler::NewTask {
             try {
                 start_at = datetime::parse(DATE_FORMAT, expected_date);
             } catch (const exception& exc) {
-                return ctx->bot->send_message({
-                    .chat_id = ctx->chat->id,
-                    .text = fmt::format("Неполучилось определить дату {}. Ошибка {}",
-                        expected_date,
-                        exc.what()
-                    ),
-                    .reply_message_id = ctx->message->id,
-                });
+                ctx->base_message_parameters.text = fmt::format(
+                    "Неполучилось определить дату {}. Ошибка {}",
+                    expected_date,
+                    exc.what()
+                );
+                return global_ctx->bot->send_message(ctx->base_message_parameters);
             }
         }
 
@@ -79,7 +74,7 @@ namespace Bot::BotHandler::NewTask {
             description = EMPTY_WORD;
         }
 
-        unique_ptr<Task> task = ctx->global_ctx->api->task_tracker->post_task(
+        unique_ptr<Task> task = global_ctx->api->task_tracker->post_task(
             ctx->user->id,
             title,
             description,

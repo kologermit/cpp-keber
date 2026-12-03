@@ -1,5 +1,8 @@
 *
 !.gitignore
-!Server
-!ParamsTemplate
-!Handler
+!InterfaceServer.hpp
+!Server.hpp
+!Server.cpp
+!InterfaceHandler.hpp
+!HandlerContext.hpp
+!NotFoundHandler.hpp

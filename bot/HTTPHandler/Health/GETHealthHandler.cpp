@@ -1,7 +1,7 @@
 #include <bot/HTTPHandler/Health/GETHealthHandler.hpp>
 
 namespace Bot::HTTPHandler::Health {
-    using Utils::HTTPServer::Handler::RequestHandlerMethod;
+    using Utils::HTTPServer::RequestHandlerMethod;
 
     const HandlerSignature& GETHealthHandler::get_signature() const noexcept {
         static const HandlerSignature signature{

@@ -13,6 +13,7 @@ namespace Bot::BotHandler {
     using Bot::Config::InterfaceConfig;
     using Utils::TGBotApi::Bot::InterfaceBot;
     using Utils::TGBotApi::Types::ptrMessage;
+    using Utils::TGBotApi::Bot::SendMessageParameters;
     using std::shared_ptr;
     using std::string;
     using std::vector;
@@ -22,12 +23,8 @@ namespace Bot::BotHandler {
         shared_ptr<Callback> callback;
         shared_ptr<Chat> chat;
         shared_ptr<User> user;
-        shared_ptr<User> bot_user;
-        shared_ptr<GlobalContext> global_ctx;
-        shared_ptr<DBContext> db;
         UserAccess access;
-        shared_ptr<InterfaceConfig> config;
-        shared_ptr<InterfaceBot> bot;
+        SendMessageParameters base_message_parameters;
     };
 
     struct InterfaceBotHandler {

@@ -2,7 +2,7 @@
 
 #include <utils/TGBotApi/JSONKeys.hpp>
 #include <httplib.h>
-#include <fmt/core.h>
+#include <fmt/format.h>
 #include <nlohmann/json.hpp>
 #include <memory>
 #include <stdexcept>
@@ -20,7 +20,6 @@ namespace Utils::TGBotApi::Query {
     using std::string, std::string_view;
     using std::optional, std::nullopt;
     using std::runtime_error;
-    using fmt::format;
     using std::make_unique;
     using Utils::TGBotApi::JSONKeys::RESULT_KEY;
     using Utils::TGBotApi::JSONKeys::OK_KEY;

@@ -26,8 +26,6 @@ for key in [
     LOGS_DIR, 
     LISTEN_IP, 
     LISTEN_PORT,
-    PROXY_HOST,
-    PROXY_PORT,
     TEST_YOUTUBE_VIDEO,
     USE_OAUTH,
     BOT_URL,

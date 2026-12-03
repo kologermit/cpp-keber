@@ -23,8 +23,8 @@ namespace Bot::BotHandler::YouTube {
 
     ptrMessage YouTubeHandler::to_youtube(shared_ptr<BotHandlerContext> ctx) {
         ctx->user->screen = UserScreen::YOUTUBE;
-        ctx->db->user->update(*ctx->user);
-        return ctx->bot->send_message( {
+        global_ctx->db->user->update(*ctx->user);
+        return global_ctx->bot->send_message( {
             .chat_id = ctx->chat->id,
             .text = YOUTUBE_WORD,
             .reply_message_id = ctx->message->id,
@@ -66,11 +66,8 @@ namespace Bot::BotHandler::YouTube {
             return PlaylistHandler::to_youtube_playlist(ctx, ctx->message->text == VIDEO_PLAYLIST_WORD);
         }
 
-        return ctx->bot->send_message( {
-            .chat_id = ctx->chat->id,
-            .text = IN_DEVELOP_PHRASE,
-            .reply_message_id = ctx->message->id,
-        });
+        ctx->base_message_parameters.text = IN_DEVELOP_PHRASE;
+        return global_ctx->bot->send_message(ctx->base_message_parameters);
     }
 
 

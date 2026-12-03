@@ -1,13 +1,12 @@
 #include <bot/BotHandler/Dice/DiceHandler.hpp>
 #include <bot/BotHandler/Keys.hpp>
 #include <utils/Random/Random.hpp>
-#include <fmt/core.h>
+#include <fmt/format.h>
 #include <regex>
 #include <string>
 
 namespace Bot::BotHandler::Dice {
     using Utils::Random::rand_int;
-    using fmt::format;
     using std::regex;
     using std::regex_match;
     using std::stoi;
@@ -48,14 +47,11 @@ namespace Bot::BotHandler::Dice {
             dice = stoi(ctx->message->text.substr(D_COMMAND.size()));
         }
 
-        return ctx->bot->send_message({
-            .chat_id = ctx->chat->id,
-            .text = format(
-                DICE_PHRASE,
-                dice,
-                rand_int(1, dice)
-            ),
-            .reply_message_id = ctx->message->id,
-        });
+        ctx->base_message_parameters.text = fmt::format(
+            DICE_PHRASE,
+            dice,
+            rand_int(1, dice)
+        );
+        return global_ctx->bot->send_message(ctx->base_message_parameters);
     }
 }

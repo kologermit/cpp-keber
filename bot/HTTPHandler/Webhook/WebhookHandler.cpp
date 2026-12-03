@@ -6,6 +6,7 @@
 #include <algorithm>
 
 namespace Bot::HTTPHandler::Webhook {
+    using std::nullopt;
     using std::lock_guard;
     using std::mutex;
     using std::make_unique;
@@ -14,13 +15,13 @@ namespace Bot::HTTPHandler::Webhook {
     using Utils::TGBotApi::JSONKeys::MESSAGE_KEY;
     using Utils::TGBotApi::JSONKeys::CALLBACK_QUERY_KEY;
     using Utils::TGBotApi::Bot::SECRET_HEADER;
-    using Utils::HTTPServer::Handler::RequestHandlerMethod;
+    using Utils::HTTPServer::RequestHandlerMethod;
     using Utils::Random::rand_int;
 
     const HandlerSignature& WebhookHandler::get_signature() const noexcept {
         static const HandlerSignature signature{
             .name = "WebhookHandler",
-            .pattern = "/webhook",
+            .pattern = global_ctx->config->get_webhook_path(),
             .method = RequestHandlerMethod::POST,
             .is_json_body = true
         };
@@ -31,7 +32,7 @@ namespace Bot::HTTPHandler::Webhook {
         auto find_secret = ctx->request.headers.find(SECRET_HEADER);
 
         if (find_secret == ctx->request.headers.end() 
-            || !ctx->global_ctx->bot->check_secret_token(find_secret->second)
+            || !global_ctx->bot->check_secret_token(find_secret->second)
             || (
                 !json::parse(ctx->request.body).contains(MESSAGE_KEY)
                 && !json::parse(ctx->request.body).contains(CALLBACK_QUERY_KEY)
@@ -41,8 +42,8 @@ namespace Bot::HTTPHandler::Webhook {
             return "not unauthorized";
         }
 
-        lock_guard<mutex> lock(*ctx->global_ctx->message_queue_mutex);
-        ctx->global_ctx->message_queue->push(make_unique<WorkerTask>(WorkerTask{
+        lock_guard<mutex> lock(*global_ctx->message_queue_mutex);
+        global_ctx->message_queue->push(make_unique<WorkerTask>(WorkerTask{
             .id = ctx->handle_id,
             .tg_message = ctx->json_body.value().contains(MESSAGE_KEY)
                 ? optional(TGMessage(ctx->json_body.value()[MESSAGE_KEY]))
@@ -52,7 +53,7 @@ namespace Bot::HTTPHandler::Webhook {
                 : nullopt
         }));
 
-        global_context->message_queue_cv->notify_one();
+        global_ctx->message_queue_cv->notify_one();
 
         return "success";
     }

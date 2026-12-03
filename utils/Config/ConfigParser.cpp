@@ -6,7 +6,7 @@
 #include <string_view>
 #include <memory>
 #include <nlohmann/json.hpp>
-#include <fmt/core.h>
+#include <fmt/format.h>
 #include <utils/Env/Env.hpp>
 #include <utils/Config/ConfigParser.hpp>
 

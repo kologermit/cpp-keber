@@ -1,5 +1,12 @@
 #include <bot/HTTPHandler/Message/POSTMessageHandler.hpp>
+#include <bot/GlobalContext.hpp>
+#include <utils/TGBotApi/JSONKeys.hpp>
+#include <utils/TGBotApi/Types.hpp>
 #include <filesystem>
+
+#ifndef NDEBUG
+#include <utils/Logger/InterfaceLogger.hpp>
+#endif
 
 namespace Bot::HTTPHandler::Message {
 
@@ -11,6 +18,9 @@ namespace Bot::HTTPHandler::Message {
     using std::filesystem::exists;
     using std::filesystem::is_regular_file;
     using std::filesystem::path;
+    #ifndef NDEBUG
+    using Utils::Logger::logger;
+    #endif
     using Utils::TGBotApi::Bot::ContentType;
     using Utils::TGBotApi::Bot::SendMessageParameters;
     using Utils::TGBotApi::Message::Keyboard::InlineKeyboard;
@@ -23,9 +33,9 @@ namespace Bot::HTTPHandler::Message {
     using Utils::TGBotApi::JSONKeys::REPLY_TO_MESSAGE_ID_KEY;
     using Utils::TGBotApi::JSONKeys::INLINE_KEYBOARD_KEY;
     using Utils::TGBotApi::JSONKeys::REPLY_MARKUP_KEY;
-    using Utils::HTTPServer::Handler::RequestHandlerMethod;
-    using Utils::HTTPServer::Handler::Param;
-    using Utils::HTTPServer::Handler::ParamType;
+    using Utils::HTTPServer::RequestHandlerMethod;
+    using Utils::HTTPServer::Param;
+    using Utils::HTTPServer::ParamType;
 
     const HandlerSignature& POSTMessageHandler::get_signature() const noexcept {
         static const HandlerSignature signature{
@@ -55,7 +65,7 @@ namespace Bot::HTTPHandler::Message {
             chat_telegram_id = json_body[CHAT_TELEGRAM_ID_KEY].get<long long>();
         }
         if (json_body.contains(IS_ADMIN_KEY) && json_body[IS_ADMIN_KEY].get<bool>()) {
-            chat_telegram_id = ctx->config->get_bot_admins()[0];
+            chat_telegram_id = global_ctx->config->get_bot_admins()[0];
         }
         if (chat_telegram_id == 0) {
             throw invalid_argument(fmt::format("param chat_telegram_id is not found"));
@@ -74,9 +84,9 @@ namespace Bot::HTTPHandler::Message {
                 throw invalid_argument(fmt::format("param {} is invalid", CONTENT_TYPE_KEY));
             }
             const string file_name = json_body[FILE_NAME_KEY].get<string>();
-            const string file_path = path(ctx->config->get_file_buffer_path()) / file_name;
+            const string file_path = path(global_ctx->config->get_file_buffer_path()) / file_name;
             #ifndef NDEBUG
-            ctx->global_ctx->logger->debug("SendMessage::FILE_PATH", file_path, __FILE__, __LINE__);
+            logger->debug("SendMessage::FILE_PATH", file_path, __FILE__, __LINE__);
             #endif
             if (!exists(file_path)) {
                 throw invalid_argument(fmt::format("file {} not found", file_name));
@@ -103,8 +113,8 @@ namespace Bot::HTTPHandler::Message {
             ));
         }
 
-        unique_ptr<TGMessage> message = ctx->global_ctx->bot->send_message(message_params);
+        unique_ptr<TGMessage> message = global_ctx->bot->send_message(message_params);
 
-        return ctx->db->message->get_by_telegram_message(*message)->id;
+        return global_ctx->db->message->get_by_telegram_message(*message)->id;
     }
 }

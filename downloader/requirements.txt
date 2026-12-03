@@ -1,0 +1,6 @@
+pytubefix==10.10.1
+dotenv==0.9.9
+loguru==0.7.3
+requests==2.34.2
+peewee==4.3.0
+redis==8.1.0

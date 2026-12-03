@@ -43,7 +43,5 @@ namespace Utils::Logger {
     };
 
     string get_filename(string_view file);
-    shared_ptr<InterfaceLogger> get_logger(unique_ptr<InterfaceLogger> logger = nullptr);
-
-
+    extern unique_ptr<InterfaceLogger> logger;
 }

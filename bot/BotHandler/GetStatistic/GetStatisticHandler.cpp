@@ -33,11 +33,8 @@ namespace Bot::BotHandler::GetStatistic {
             try {
                 date = datetime::parse(DATE_FORMAT, words[1]);
             } catch (const exception& exc) {
-                return ctx->bot->send_message({
-                    .chat_id = ctx->chat->id,
-                    .text = fmt::format("Не получилось определить дату {}. Ошибка {}", words[1], exc.what()),
-                    .reply_message_id = ctx->message->id,
-                });
+                ctx->base_message_parameters.text = fmt::format("Не получилось определить дату {}. Ошибка {}", words[1], exc.what());
+                return global_ctx->bot->send_message(ctx->base_message_parameters);
             }
         }
 

@@ -21,6 +21,9 @@ DB_PORT: int = 'DB_PORT' # type: ignore
 DB_NAME = 'DB_NAME'
 DB_USER = 'DB_USER'
 DB_PASSWORD = 'DB_PASSWORD'
+REDIS_HOST = 'REDIS_HOST'
+REDIS_PORT: int = 'REDIS_PORT' # type: ignore
+REDIS_PASSWORD = 'REDIS_PASSWORD'
 DOWNLOADER_QUEUE_NAME = 'DOWNLOADER_QUEUE_NAME'
 MERGER_QUEUE_NAME = 'MERGER_QUEUE_NAME'
 TEST_YOUTUBE_VIDEO = 'TEST_YOUTUBE_VIDEO'
@@ -93,6 +96,19 @@ default_config: dict[str, dict[str, str|bool]] = {
     DB_NAME: {
         summary: 'Имя БД Postgres. По умолчанию bot', 
         default: 'bot'
+    },
+    REDIS_HOST: {
+        summary: 'Хост Redis. По умолчанию localhost', 
+        default: 'localhost'
+    },
+    REDIS_PORT: {
+        summary: 'Порт Redis. По умолчанию 6379', 
+        json: True,
+        default: '5432'
+    },
+    REDIS_PASSWORD: {
+        summary: 'Пароль Redis. По умолчанию qwerty', 
+        default: 'qwerty'
     },
     DOWNLOADER_QUEUE_NAME: {
         summary: 'Очередь скачивания. По умолчанию downloader',

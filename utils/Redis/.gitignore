@@ -1,0 +1,4 @@
+*
+!.gitignore
+!redis.hpp
+!redis.cpp

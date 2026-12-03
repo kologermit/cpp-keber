@@ -17,6 +17,10 @@ using std::filesystem::create_directory;
 Logger::Logger(string_view path, const LoggerLevel& level):
 _level(level)
 {
+    if (path.empty()) {
+        return;
+    }
+
     if (!exists(path)) {
         create_directory(path);
     }
@@ -37,6 +41,9 @@ void Logger::print_event(
         const bool is_yellow,
         const bool is_red
     ) const {
+    if (!out.good()) {
+        return;
+    }
     lock_guard lg(_mutex);
     if (is_green) {
         out << "\033[32m";

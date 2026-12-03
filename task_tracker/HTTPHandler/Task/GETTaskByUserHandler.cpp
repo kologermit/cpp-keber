@@ -1,13 +1,18 @@
 #include <task_tracker/HTTPHandler/Task/GETTaskByUserHandler.hpp>
+#include <task_tracker/Entity/Task/InterfaceTaskRepository.hpp>
+#include <task_tracker/GlobalContext.hpp>
 
 namespace TaskTracker::HTTPHandler::Task {
     using std::unique_ptr;
     using std::vector;
+    using std::string;
+    using std::optional;
+    using std::map;
     using jed_utils::datetime;
     using Utils::Datetime::DATETIME_FORMAT;
-    using Utils::HTTPServer::Handler::RequestHandlerMethod;
-    using Utils::HTTPServer::Handler::Param;
-    using Utils::HTTPServer::Handler::ParamType;
+    using Utils::HTTPServer::RequestHandlerMethod;
+    using Utils::HTTPServer::Param;
+    using Utils::HTTPServer::ParamType;
     using Utils::Entity::DELETED_AT_COLUMN;
     using TaskTracker::Entity::Task::Task;
     using TaskTracker::Entity::Task::TaskState;
@@ -79,7 +84,7 @@ namespace TaskTracker::HTTPHandler::Task {
             params.state = static_cast<TaskState>(ctx->ll_params[STATE_KEY]);
         }
 
-        unique_ptr<vector<Task>> tasks = ctx->db->task->get_by_user_id(params);
+        unique_ptr<vector<Task>> tasks = global_ctx->db->task->get_by_user_id(params);
         
         json return_result = json::array();
         for (const Task& task : *tasks) {

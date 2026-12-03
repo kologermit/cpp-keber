@@ -17,7 +17,7 @@ namespace Bot::Entity::Message {
     using std::make_unique;
 
     #ifndef NDEBUG
-    using Utils::Logger::get_logger;
+    using Utils::Logger::logger;
     #endif
 
     MessageRepository::MessageRepository(connection& db):
@@ -46,7 +46,7 @@ namespace Bot::Entity::Message {
         );
 
         #ifndef NDEBUG
-        get_logger()->debug("get_by_chat_id_and_id::sql", sql_query, __FILE__, __LINE__);
+        logger->debug("get_by_chat_id_and_id::sql", sql_query, __FILE__, __LINE__);
         #endif
 
 

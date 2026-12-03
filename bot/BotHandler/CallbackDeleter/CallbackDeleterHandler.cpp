@@ -12,7 +12,7 @@ namespace Bot::BotHandler::CallbackDeleter {
     }
 
     ptrMessage CallbackDeleterHandler::handle(shared_ptr<BotHandlerContext> ctx) {
-        ctx->bot->delete_message(
+        global_ctx->bot->delete_message(
             ctx->chat->id,
             ctx->message->id
         );

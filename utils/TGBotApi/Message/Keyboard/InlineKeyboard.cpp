@@ -1,7 +1,7 @@
 #include <utility>
 #include <utils/TGBotApi/Message/Keyboard/InlineKeyboard.hpp>
 #include <utils/TGBotApi/JSONKeys.hpp>
-#include <fmt/core.h>
+#include <fmt/format.h>
 
 namespace Utils::TGBotApi::Message::Keyboard {
 

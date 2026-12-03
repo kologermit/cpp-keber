@@ -1,4 +1,4 @@
-#include <fmt/core.h>
+#include <fmt/format.h>
 #include <utils/Config/ConfigParser.hpp>
 #include <bot/Config/Config.hpp>
 #include <vector>
@@ -100,6 +100,21 @@ namespace Bot::Config {
                 .string_value = &_db_password,
             },
             Argument{
+                .name = "REDIS_HOST",
+                .default_value = "localhost",
+                .string_value = &_redis_host,
+            },
+            Argument{
+                .name = "REDIS_PORT",
+                .default_value = "6379",
+                .long_long_value = &_redis_port,
+            },
+            Argument{
+                .name = "REDIS_PASSWORD",
+                .default_value = "qwerty",
+                .string_value = &_redis_password,
+            },
+            Argument{
                 .name = "DOWNLOADER_QUEUE_NAME",
                 .default_value = "downloader",
                 .string_value = &_downloader_queue_name,
@@ -138,15 +153,6 @@ namespace Bot::Config {
         auto result = parse_config(argc, argv, _arguments);
         _exception = result.first;
         _is_help = result.second;
-        
-        _db_conn_url = fmt::format(
-            "host={} port={} dbname={} user={} password={}",
-            _db_host,
-            _db_port,
-            _db_name,
-            _db_user,
-            _db_password
-        );
 
         if (_bot_admins.empty() && _exception != nullptr) {
             _exception = make_shared<invalid_argument>("BOT_ADMINS array is empty!");
@@ -228,8 +234,16 @@ namespace Bot::Config {
         return _db_password;
     }
 
-    const string& Config::get_db_conn_url() const noexcept {
-        return _db_conn_url;
+    const string& Config::get_redis_host() const noexcept {
+        return _redis_host;
+    }
+
+    long long Config::get_redis_port() const noexcept {
+        return _redis_port;
+    }
+
+    const string& Config::get_redis_password() const noexcept {
+        return _redis_password;
     }
 
     const string& Config::get_downloader_queue_name() const noexcept {

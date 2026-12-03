@@ -1,12 +1,14 @@
 #include <task_tracker/HTTPHandler/Task/POSTTaskHandler.hpp>
+#include <task_tracker/Entity/Task/Task.hpp>
+#include <task_tracker/GlobalContext.hpp>
 
 namespace TaskTracker::HTTPHandler::Task {
 
     using std::unique_ptr;
     using std::runtime_error;
-    using Utils::HTTPServer::Handler::RequestHandlerMethod;
-    using Utils::HTTPServer::Handler::Param;
-    using Utils::HTTPServer::Handler::ParamType;
+    using Utils::HTTPServer::RequestHandlerMethod;
+    using Utils::HTTPServer::Param;
+    using Utils::HTTPServer::ParamType;
     using Utils::BotApi::User;
     using Utils::Datetime::DATETIME_FORMAT;
     using jed_utils::datetime;
@@ -37,7 +39,7 @@ namespace TaskTracker::HTTPHandler::Task {
     json POSTTaskHandler::handle(ptrContext ctx) {
         const long long user_id = ctx->json_body->at(USER_ID_COLUMN).get<long long>();
         try {
-            const unique_ptr<Task> task = ctx->db->task->create(Task(
+            const unique_ptr<Task> task = global_ctx->db->task->create(Task(
                 ctx->json_body->at(TITLE_COLUMN).get<string>(),
                 ctx->json_body->value<string>(DESCRIPTION_COLUMN, ""),
                 user_id,

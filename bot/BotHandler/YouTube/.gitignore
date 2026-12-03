@@ -2,5 +2,7 @@
 !.gitignore
 !YouTubeHandler.hpp
 !YouTubeHandler.cpp
+!YouTubeCallbackHandler.hpp
+!YouTubeCallbackHandler.cpp
 !Media
 !Playlist

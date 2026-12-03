@@ -32,7 +32,9 @@ namespace Bot::Config {
         const string& get_db_name() const noexcept override;
         const string& get_db_user() const noexcept override;
         const string& get_db_password() const noexcept override;
-        const string& get_db_conn_url() const noexcept override;
+        const string& get_redis_host() const noexcept override;
+        long long get_redis_port() const noexcept override;
+        const string& get_redis_password() const noexcept override;
         const string& get_downloader_queue_name() const noexcept override;
         const string& get_youtube_api_url() const noexcept override;
         const string& get_task_tracker_url() const noexcept override;
@@ -64,7 +66,9 @@ namespace Bot::Config {
         string _db_name;
         string _db_user;
         string _db_password;
-        string _db_conn_url;
+        string _redis_host;
+        long long _redis_port;
+        string _redis_password;
         string _downloader_queue_name;
         string _youtube_api_url;
         string _task_tracker_url;

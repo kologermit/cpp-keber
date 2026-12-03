@@ -1,5 +1,5 @@
 #include <utils/Entity/Entity.hpp>
-#include <fmt/core.h>
+#include <fmt/format.h>
 
 #ifndef NDEBUG
 #include <utils/Logger/InterfaceLogger.hpp>
@@ -10,13 +10,12 @@ namespace Utils::Entity {
     using std::pair;
     using std::make_unique;
     using std::runtime_error;
-    using fmt::format;
     using pqxx::result;
     using pqxx::row;
     using pqxx::nontransaction;
 
     #ifndef NDEBUG
-    using Logger::get_logger;
+    using Logger::logger;
     #endif
 
     void create_rows_in_enum_table_if_empty(connection& conn, const char* table, const map<int, string>& map_int_to_string) {
@@ -29,7 +28,7 @@ namespace Utils::Entity {
         );
 
         #ifndef NDEBUG
-        get_logger()->debug("create_rows_in_enum_table_if_empty::select", select_sql_query, __FILE__, __LINE__);
+        logger->debug("create_rows_in_enum_table_if_empty::select", select_sql_query, __FILE__, __LINE__);
         #endif
 
         auto result = tx.exec(select_sql_query);
@@ -77,7 +76,7 @@ namespace Utils::Entity {
         insert_sql_query += ";";
 
         #ifndef NDEBUG
-        get_logger()->debug("create_rows_in_enum_table_if_empty::insert", insert_sql_query, __FILE__, __LINE__);
+        logger->debug("create_rows_in_enum_table_if_empty::insert", insert_sql_query, __FILE__, __LINE__);
         #endif
 
         tx.exec(insert_sql_query);

@@ -1,4 +1,4 @@
-#include <bot/HTTPHandler/init.hpp>
+#include <bot/HTTPHandler/Init.hpp>
 #include <bot/HTTPHandler/Health/GETHealthHandler.hpp>
 #include <bot/HTTPHandler/Webhook/WebhookHandler.hpp>
 #include <bot/HTTPHandler/Message/POSTMessageHandler.hpp>
@@ -14,8 +14,8 @@ namespace Bot::HTTPHandler {
     using Bot::HTTPHandler::Message::PATCHMessageHandler;
     using Bot::HTTPHandler::User::GETUserHandler;
 
-    void init_server(IServer& server) {
-        server.add_handlers(vector<IServer::ptrIHandler>{
+    void init_server(InterfaceServer& server) {
+        server.add_handlers(vector<InterfaceServer::ptrIHandler>{
             make_shared<GETHealthHandler>(),
             make_shared<WebhookHandler>(),
             make_shared<POSTMessageHandler>(),

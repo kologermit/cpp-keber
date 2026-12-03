@@ -51,11 +51,12 @@ class BotAPI:
                     })
                 else:
                     logger.info({'event': 'SEND_MESSAGE_TO_ADMIN', 'admin': admin, 'text': text})
-        except ConnectionError:
+        except Exception as err:
             logger.warning({
                 'event': 'BOT_CONNECTION_ERROR', 
                 'message': 'Failed to connect to bot API', 
-                'bot_url': self.url
+                'bot_url': self.url,
+                'err': err
             })
 
     def edit_message_text(

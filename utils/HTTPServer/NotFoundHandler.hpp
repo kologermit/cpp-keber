@@ -1,14 +1,13 @@
 #pragma once
 
-#include <utils/HTTPServer/Handler/InterfaceHandler.hpp>
+#include <utils/HTTPServer/InterfaceHandler.hpp>
 
-namespace Utils::HTTPServer::Handler {
+namespace Utils::HTTPServer {
     using std::unique_ptr;
     
-    template <typename HandlerContext>
-    struct NotFoundHandler : InterfaceHandler<HandlerContext> {
-        json handle(shared_ptr<HandlerContext> context) override {
-            context->response.status = 404;
+    struct NotFoundHandler : InterfaceHandler {
+        json handle(shared_ptr<HandlerContext> ctx) override {
+            ctx->response.status = 404;
             return "not found";
         }
         

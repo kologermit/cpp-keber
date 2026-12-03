@@ -1,15 +1,14 @@
 #pragma once
 
-#include <utils/HTTPServer/Handler/InterfaceHandler.hpp>
-#include <task_tracker/HTTPHandler/HandlerContext.hpp>
+#include <utils/HTTPServer/InterfaceHandler.hpp>
 
 namespace TaskTracker::HTTPHandler::Task {
 
     using nlohmann::json;
-    using Utils::HTTPServer::Handler::InterfaceHandler;
-    using Utils::HTTPServer::Handler::HandlerSignature;
+    using Utils::HTTPServer::InterfaceHandler;
+    using Utils::HTTPServer::HandlerSignature;
 
-    struct GETTaskHandler : InterfaceHandler<HandlerContext> {
+    struct GETTaskHandler : InterfaceHandler {
         const HandlerSignature& get_signature() const noexcept override;
         json handle(ptrContext ctx) override;
     };

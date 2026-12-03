@@ -5,7 +5,7 @@
 #include <utils/TGBotApi/Types.hpp>
 #include <utils/YouTubeApi/InterfaceYouTubeApi.hpp>
 #include <utils/XLSX/XLSX.hpp>
-#include <fmt/core.h>
+#include <fmt/format.h>
 #include <sstream>
 
 namespace Bot::BotHandler::YouTube::Media {
@@ -39,13 +39,10 @@ namespace Bot::BotHandler::YouTube::Media {
         static const ReplyButtons AUDIO_KEYBOARD{{make_shared<ReplyButton>(SETTINGS_TABLE_WORD), make_shared<ReplyButton>(BACK_WORD)}};
 
         ctx->user->screen = (is_video ? UserScreen::YOUTUBE_VIDEO : UserScreen::YOUTUBE_AUDIO);
-        ctx->db->user->update(*ctx->user);
-        return ctx->bot->send_message( {
-            .chat_id = ctx->chat->id,
-            .text = (is_video ? VIDEO_TEXT : AUDIO_TEXT),
-            .reply_message_id = ctx->message->id,
-            .reply_keyboard = make_unique<ReplyKeyboard>(is_video ? VIDEO_KEYBOARD : AUDIO_KEYBOARD)
-        });
+        global_ctx->db->user->update(*ctx->user);
+        ctx->base_message_parameters.text = (is_video ? VIDEO_TEXT : AUDIO_TEXT);
+        ctx->base_message_parameters.reply_keyboard = make_unique<ReplyKeyboard>(is_video ? VIDEO_KEYBOARD : AUDIO_KEYBOARD);
+        return global_ctx->bot->send_message(ctx->base_message_parameters);
     }
 
     const string& MediaHandler::get_name() const noexcept {
@@ -82,7 +79,7 @@ namespace Bot::BotHandler::YouTube::Media {
     }
 
     ptrMessage MediaHandler::send_audio_settings(shared_ptr<BotHandlerContext> ctx) {
-        auto settings = ctx->db->youtube_audio_setting->get_by_user_id(ctx->user->id);
+        auto settings = global_ctx->db->youtube_audio_setting->get_by_user_id(ctx->user->id);
 
         map<CellCoords, string> table;
 
@@ -99,31 +96,25 @@ namespace Bot::BotHandler::YouTube::Media {
             table[{row, 3}] = settings->at(i).download_url;
         }
 
-        const string xlsx_path = fmt::format("{}/{}.xlsx", ctx->config->get_tmp_path(), ctx->user->id);
+        const string xlsx_path = fmt::format("{}/{}.xlsx", global_ctx->config->get_tmp_path(), ctx->user->id);
 
         write_xlsx(xlsx_path, {{"Настройки", table}});
 
-        return ctx->bot->send_message({
-            .chat_id = ctx->chat->id,
-            .text = "✏️Заполни и отправь обратно",
-            .reply_message_id = ctx->message->id,
-            .filepath = xlsx_path,
-            .content_type = DOCUMENT,
-        });
+        ctx->base_message_parameters.text = "✏️Заполни и отправь обратно";
+        ctx->base_message_parameters.filepath = xlsx_path;
+        ctx->base_message_parameters.content_type = DOCUMENT;
+        return global_ctx->bot->send_message(ctx->base_message_parameters);
     }
 
     ptrMessage MediaHandler::handle_audio_settings(shared_ptr<BotHandlerContext> ctx) {
-        const string xlsx_path = fmt::format("{}/{}.xlsx", ctx->config->get_tmp_path(), ctx->user->id);
-        ctx->bot->download_file(ctx->message->file_download_id, xlsx_path);
+        const string xlsx_path = fmt::format("{}/{}.xlsx", global_ctx->config->get_tmp_path(), ctx->user->id);
+        global_ctx->bot->download_file(ctx->message->file_download_id, xlsx_path);
 
         auto raw_data = read_xlsx(xlsx_path);
 
         if (raw_data.empty()) {
-            return ctx->bot->send_message({
-                .chat_id = ctx->chat->id,
-                .text = "Информация не найдена в таблице!",
-                .reply_message_id = ctx->message->id,
-            });
+            ctx->base_message_parameters.text = "Информация не найдена в таблице!";
+            return global_ctx->bot->send_message(ctx->base_message_parameters);
         }
 
         const auto& sheet = raw_data.begin()->second;
@@ -134,22 +125,19 @@ namespace Bot::BotHandler::YouTube::Media {
             const string download_url = sheet.at({i, 3});
             const string file_name = sheet.find({i, 1}) != sheet.end() ? sheet.at({i, 1}) : "";
 
-            auto video_data = ctx->global_ctx->api->youtube->get_video(url);
+            auto video_data = global_ctx->api->youtube->get_video(url);
             
             if (video_data == nullptr) {
-                return ctx->bot->send_message({
-                    .chat_id = ctx->chat->id,
-                    .text = fmt::format("Неверная ютуб-ссылка {}", url)
-                });
+                ctx->base_message_parameters.text = fmt::format("Неверная ютуб-ссылка {}", url);
+                return global_ctx->bot->send_message(ctx->base_message_parameters);
             }
 
             url = video_data->first.video_url;
 
             if (!download_url.starts_with("http")) {
-                return ctx->bot->send_message({
-                    .chat_id = ctx->chat->id,
-                    .text = fmt::format("Неверная ссылка для скачивания {} (должна начинаться с http или https)", download_url)
-                });
+                ctx->base_message_parameters.text = fmt::format(
+                    "Неверная ссылка для скачивания {} (должна начинаться с http или https)", download_url);
+                return global_ctx->bot->send_message(ctx->base_message_parameters);
             }
 
             result.emplace_back(
@@ -160,12 +148,10 @@ namespace Bot::BotHandler::YouTube::Media {
             );
         }
 
-        ctx->db->youtube_audio_setting->update_by_user_id(ctx->user->id, result);
+        global_ctx->db->youtube_audio_setting->update_by_user_id(ctx->user->id, result);
 
-        return ctx->bot->send_message({
-            .chat_id = ctx->chat->id,
-            .text = fmt::format("🆕Данные обновлены")
-        });
+        ctx->base_message_parameters.text = fmt::format("🆕Данные обновлены");
+        return global_ctx->bot->send_message(ctx->base_message_parameters);
     }
 
     ptrMessage MediaHandler::handle_urls(shared_ptr<BotHandlerContext> ctx) {
@@ -181,52 +167,48 @@ namespace Bot::BotHandler::YouTube::Media {
             if (buffer.empty()) {
                 continue;
             }
-            auto result = ctx->global_ctx->api->youtube->get_video(buffer);
+            auto result = global_ctx->api->youtube->get_video(buffer);
             if (result == nullptr) {
-                return ctx->bot->send_message( {
-                    .chat_id = ctx->chat->id,
-                    .text = format(MEDIA_NOT_FOUND_PHRASE, MEDIA_TYPE_WORD, buffer),
-                    .reply_message_id = ctx->message->id,
-                });
+                ctx->base_message_parameters.text = fmt::format(
+                    MEDIA_NOT_FOUND_PHRASE, MEDIA_TYPE_WORD, buffer);
+                return global_ctx->bot->send_message(ctx->base_message_parameters);
             }
             const auto& [video, channel] = *result;
             answer += "\n\n" +  fmt::format(MEDIA_TEMPLATE, video.title, channel.title, video.video_url);
             count++;
         }
 
-        return ctx->bot->send_message( {
-            .chat_id = ctx->chat->id,
-            .text = format(DOWNLOAD_MEDIA_PHRASE,
-                MEDIA_TYPE_WORD,
-                count,
-                answer
-            ),
-            .reply_message_id = ctx->message->id,
-            .inline_keyboard = make_unique<InlineKeyboard>(
-                ctx->user->screen == UserScreen::YOUTUBE_VIDEO
-                ? InlineButtons{
-                    {make_shared<InlineButton>(DELETE_WORD, "", "delete")},
-                    {
-                        make_shared<InlineButton>(ADD_720P_QUALITY_PHRASE, "", json{
-                            YOUTUBE_MEDIA_CALLBACK_HANDLER_NAME,
-                            VIDEO_720P,
-                        }.dump()),
-                        make_shared<InlineButton>(ADD_BEST_QUALITY_PHRASE, "", json{
-                            YOUTUBE_MEDIA_CALLBACK_HANDLER_NAME,
-                            VIDEO_BEST,
-                        }.dump())
-                    }
+        ctx->base_message_parameters.text = fmt::format(
+            DOWNLOAD_MEDIA_PHRASE,
+            MEDIA_TYPE_WORD,
+            count,
+            answer
+        );
+        ctx->base_message_parameters.inline_keyboard = make_unique<InlineKeyboard>(
+            ctx->user->screen == UserScreen::YOUTUBE_VIDEO
+            ? InlineButtons{
+                {make_shared<InlineButton>(DELETE_WORD, "", "delete")},
+                {
+                    make_shared<InlineButton>(ADD_720P_QUALITY_PHRASE, "", json{
+                        YOUTUBE_MEDIA_CALLBACK_HANDLER_NAME,
+                        DownloadType::VIDEO_720P,
+                    }.dump()),
+                    make_shared<InlineButton>(ADD_BEST_QUALITY_PHRASE, "", json{
+                        YOUTUBE_MEDIA_CALLBACK_HANDLER_NAME,
+                        DownloadType::VIDEO_BEST,
+                    }.dump())
                 }
-                : InlineButtons{
-                    {
-                        make_shared<InlineButton>(DELETE_WORD, "", "delete"),
-                        make_shared<InlineButton>(ADD_WORD, "", json{
-                            YOUTUBE_MEDIA_CALLBACK_HANDLER_NAME,
-                            AUDIO,
-                        }.dump())
-                    }
+            }
+            : InlineButtons{
+                {
+                    make_shared<InlineButton>(DELETE_WORD, "", "delete"),
+                    make_shared<InlineButton>(ADD_WORD, "", json{
+                        YOUTUBE_MEDIA_CALLBACK_HANDLER_NAME,
+                        DownloadType::AUDIO,
+                    }.dump())
                 }
-            )
-        });
+            }
+        );
+        return global_ctx->bot->send_message(ctx->base_message_parameters);
     }
 }

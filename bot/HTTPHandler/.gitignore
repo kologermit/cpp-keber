@@ -1,9 +1,8 @@
 *
 !.gitignore
-!HandlerContext.hpp
 !Webhook
 !Health
 !Message
 !User
-!init.hpp
-!init.cpp
+!Init.hpp
+!Init.cpp

@@ -21,7 +21,7 @@ namespace Utils::YouTubeApi {
     using std::make_unique;
 
     #ifndef NDEBUG
-    using Logger::get_logger;
+    using Logger::logger;
     #endif
 
     YouTubeApi::YouTubeApi(string_view youtube_api_url):
@@ -35,8 +35,8 @@ namespace Utils::YouTubeApi {
         auto result = clt.Get(request_url.data(), params, Headers{});
 
         #ifndef NDEBUG
-        get_logger()->debug("YouTubeApi::send_request::url", url, __FILE__, __LINE__);
-        get_logger()->debug("YouTubeApi::send_request::youtube_api_url", youtube_api_url, __FILE__, __LINE__);
+        logger->debug("YouTubeApi::send_request::url", url, __FILE__, __LINE__);
+        logger->debug("YouTubeApi::send_request::youtube_api_url", youtube_api_url, __FILE__, __LINE__);
         #endif
 
         if (result.error() != Error::Success) {
@@ -44,9 +44,9 @@ namespace Utils::YouTubeApi {
         }
 
         #ifndef NDEBUG
-        get_logger()->debug("YouTubeApi::send_request::error", to_string(result.error()), __FILE__, __LINE__);
-        get_logger()->debug("YouTubeApi::send_request::status", to_string(result->status), __FILE__, __LINE__);
-        get_logger()->debug("YouTubeApi::send_request::body", result->body, __FILE__, __LINE__);
+        logger->debug("YouTubeApi::send_request::error", to_string(result.error()), __FILE__, __LINE__);
+        logger->debug("YouTubeApi::send_request::status", to_string(result->status), __FILE__, __LINE__);
+        logger->debug("YouTubeApi::send_request::body", result->body, __FILE__, __LINE__);
         #endif
 
         if (result->status != 200 || result->body.empty() || !json::accept(result->body)) {

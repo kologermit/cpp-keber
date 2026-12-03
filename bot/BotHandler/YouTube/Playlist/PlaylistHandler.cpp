@@ -21,14 +21,13 @@ namespace Bot::BotHandler::YouTube::Playlist {
 
     ptrMessage PlaylistHandler::to_youtube_playlist(shared_ptr<BotHandlerContext> ctx, bool is_video) {
         ctx->user->screen = (is_video ? UserScreen::YOUTUBE_PLAYLIST_VIDEO : UserScreen::YOUTUBE_PLAYLIST_AUDIO);
-        ctx->db->user->update(*ctx->user);
+        global_ctx->db->user->update(*ctx->user);
 
-        return ctx->bot->send_message( {
-            .chat_id = ctx->chat->id,
-            .text = fmt::format(fmt::runtime(SEND_MEDIA_URL_PHRASE), (is_video ? VIDEO_PLAYLIST_WORD : AUDIO_PLAYLIST_WORD)),
-            .reply_message_id = ctx->message->id,
-            .reply_keyboard = make_unique<ReplyKeyboard>(ReplyButtons{{make_shared<ReplyButton>(BACK_WORD)}})
-        });
+        ctx->base_message_parameters.text = fmt::format(
+            fmt::runtime(SEND_MEDIA_URL_PHRASE), (is_video ? VIDEO_PLAYLIST_WORD : AUDIO_PLAYLIST_WORD));
+        ctx->base_message_parameters.reply_keyboard = make_unique<ReplyKeyboard>(
+            ReplyButtons{{make_shared<ReplyButton>(BACK_WORD)}});
+        return global_ctx->bot->send_message(ctx->base_message_parameters);
     }
 
     const string& PlaylistHandler::get_name() const noexcept {
@@ -60,13 +59,11 @@ namespace Bot::BotHandler::YouTube::Playlist {
             if (buffer.empty()) {
                 continue;
             }
-            auto playlist = ctx->global_ctx->api->youtube->get_playlist(buffer);
+            auto playlist = global_ctx->api->youtube->get_playlist(buffer);
             if (playlist == nullptr) {
-                return ctx->bot->send_message( {
-                    .chat_id = ctx->chat->id,
-                    .text = format(MEDIA_NOT_FOUND_PHRASE, PLAYLIST_TYPE_WORD, buffer),
-                    .reply_message_id = ctx->message->id,
-                });
+                ctx->base_message_parameters.text = fmt::format(
+                    MEDIA_NOT_FOUND_PHRASE, PLAYLIST_TYPE_WORD, buffer);
+                return global_ctx->bot->send_message(ctx->base_message_parameters);
             }
 
             answer += "\n\n" + fmt::format(MEDIA_TEMPLATE,
@@ -78,38 +75,37 @@ namespace Bot::BotHandler::YouTube::Playlist {
             count++;
         }
 
-        return ctx->bot->send_message( {
-            .chat_id = ctx->chat->id,
-            .text = format(DOWNLOAD_MEDIA_PHRASE,
-                PLAYLIST_TYPE_WORD,
-                count,
-                answer
-            ),
-            .reply_message_id = ctx->message->id,
-            .inline_keyboard = make_unique<InlineKeyboard>(ctx->user->screen == UserScreen::YOUTUBE_PLAYLIST_VIDEO
-                ? InlineButtons{
-                    {make_shared<InlineButton>(DELETE_WORD, "", "delete")},
-                    {
-                        make_shared<InlineButton>(ADD_720P_QUALITY_PHRASE, "", json{
-                            YOUTUBE_PLAYLIST_CALLBACK_HANDLER_NAME,
-                            VIDEO_720P,
-                        }.dump()),
-                        make_shared<InlineButton>(ADD_BEST_QUALITY_PHRASE, "", json{
-                            YOUTUBE_PLAYLIST_CALLBACK_HANDLER_NAME,
-                            VIDEO_BEST,
-                        }.dump())
-                    }
+        ctx->base_message_parameters.text = fmt::format(
+            DOWNLOAD_MEDIA_PHRASE,
+            PLAYLIST_TYPE_WORD,
+            count,
+            answer
+        );
+        ctx->base_message_parameters.inline_keyboard = make_unique<InlineKeyboard>(
+            ctx->user->screen == UserScreen::YOUTUBE_PLAYLIST_VIDEO
+            ? InlineButtons{
+                {make_shared<InlineButton>(DELETE_WORD, "", "delete")},
+                {
+                    make_shared<InlineButton>(ADD_720P_QUALITY_PHRASE, "", json{
+                        YOUTUBE_PLAYLIST_CALLBACK_HANDLER_NAME,
+                        DownloadType::PLAYLIST_VIDEO_720P,
+                    }.dump()),
+                    make_shared<InlineButton>(ADD_BEST_QUALITY_PHRASE, "", json{
+                        YOUTUBE_PLAYLIST_CALLBACK_HANDLER_NAME,
+                        DownloadType::PLAYLIST_VIDEO_BEST,
+                    }.dump())
                 }
-                : InlineButtons{
-                    {
-                        make_shared<InlineButton>(DELETE_WORD, "", "delete"),
-                        make_shared<InlineButton>(ADD_WORD, "", json{
-                            YOUTUBE_PLAYLIST_CALLBACK_HANDLER_NAME,
-                            AUDIO,
-                        }.dump())
-                    }
+            }
+            : InlineButtons{
+                {
+                    make_shared<InlineButton>(DELETE_WORD, "", "delete"),
+                    make_shared<InlineButton>(ADD_WORD, "", json{
+                        YOUTUBE_PLAYLIST_CALLBACK_HANDLER_NAME,
+                        DownloadType::PLAYLIST_AUDIO,
+                    }.dump())
                 }
-            )
-        });
+            }
+        );
+        return global_ctx->bot->send_message(ctx->base_message_parameters);
     }
 }

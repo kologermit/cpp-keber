@@ -2,7 +2,7 @@
 #include <xlsxio_read.h>
 #include <xlsxio_write.h>
 #include <xlsxwriter.h>
-#include <fmt/core.h>
+#include <fmt/format.h>
 #include <stdexcept>
 #include <memory>
 

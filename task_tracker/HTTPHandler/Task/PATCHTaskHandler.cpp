@@ -1,10 +1,14 @@
 #include <task_tracker/HTTPHandler/Task/PATCHTaskHandler.hpp>
+#include <task_tracker/Entity/Task/Task.hpp>
+#include <task_tracker/GlobalContext.hpp>
 
 namespace TaskTracker::HTTPHandler::Task {
     using std::unique_ptr;
-    using Utils::HTTPServer::Handler::RequestHandlerMethod;
-    using Utils::HTTPServer::Handler::Param;
-    using Utils::HTTPServer::Handler::ParamType;
+    using std::string;
+    using std::nullopt;
+    using Utils::HTTPServer::RequestHandlerMethod;
+    using Utils::HTTPServer::Param;
+    using Utils::HTTPServer::ParamType;
     using Utils::BotApi::User;
     using Utils::Datetime::DATETIME_FORMAT;
     using Utils::Entity::ID_COLUMN;
@@ -39,7 +43,7 @@ namespace TaskTracker::HTTPHandler::Task {
     }
 
     json PATCHTaskHandler::handle(ptrContext ctx) {
-        const unique_ptr<Task> task = ctx->db->task->get_by_id(ctx->ll_params.at(ID_COLUMN));
+        const unique_ptr<Task> task = global_ctx->db->task->get_by_id(ctx->ll_params.at(ID_COLUMN));
         if (task == nullptr || task->user_id != ctx->ll_params.at(USER_ID_COLUMN)) {
             ctx->response.status = 400;
             return "task not found";
@@ -77,13 +81,13 @@ namespace TaskTracker::HTTPHandler::Task {
                 case TaskState::DELETED:
                     task->in_work_at = nullopt;
                     task->completed_at = nullopt;
-                    ctx->db->task->del(task->id);
+                    global_ctx->db->task->del(task->id);
                     break;
                 default:;
             }
         }
 
-        const unique_ptr<Task> new_task = ctx->db->task->update(*task);
+        const unique_ptr<Task> new_task = global_ctx->db->task->update(*task);
 
         return new_task->to_json();
     }

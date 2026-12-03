@@ -48,18 +48,18 @@ namespace Bot::BotHandler::TaskTracker {
 
     ptrMessage TaskTrackerHandler::to_task_tracker(ptrContext ctx, string_view message_text) {
         ctx->user->screen = UserScreen::TASK_TRACKER;
-        ctx->db->user->update(*ctx->user);
+        global_ctx->db->user->update(*ctx->user);
         
         string text(message_text);
         if (message_text.empty()) {
             datetime now;
             datetime start_at(now.get_year(), now.get_month(), now.get_day(), 23, 59, 59);
-            unique_ptr<vector<Task>> new_tasks = ctx->global_ctx->api->task_tracker->get_tasks({
+            unique_ptr<vector<Task>> new_tasks = global_ctx->api->task_tracker->get_tasks({
                 .user_id = ctx->user->id,
                 .start_at_lte = start_at,
                 .state = TaskState::NEW,
             });
-            unique_ptr<vector<Task>> in_work_tasks = ctx->global_ctx->api->task_tracker->get_tasks({
+            unique_ptr<vector<Task>> in_work_tasks = global_ctx->api->task_tracker->get_tasks({
                 .user_id = ctx->user->id,
                 .start_at_lte = start_at,
                 .state = TaskState::IN_WORK,
@@ -75,25 +75,22 @@ namespace Bot::BotHandler::TaskTracker {
             );
         }
 
-        return ctx->bot->send_message({
-            .chat_id = ctx->chat->id,
-            .text = text,
-            .reply_message_id = ctx->message->id,
-            .reply_keyboard = make_unique<ReplyKeyboard>(ReplyButtons{
-                ReplyLane{
-                    make_shared<ReplyButton>(TODAY_WORD, Style::GREEN),
-                    make_shared<ReplyButton>(TOMORROW_WORD),
-                },
-                ReplyLane{
-                    make_shared<ReplyButton>(NEXT_2_DAYS_WORD),
-                    make_shared<ReplyButton>(NEXT_3_DAYS_WORD),
-                },
-                ReplyLane{
-                    make_shared<ReplyButton>(STATISTIC_WORD, Style::BLUE),
-                    make_shared<ReplyButton>(BACK_WORD, Style::RED),
-                }
-            })
+        ctx->base_message_parameters.text = text;
+        ctx->base_message_parameters.reply_keyboard = make_unique<ReplyKeyboard>(ReplyButtons{
+            ReplyLane{
+                make_shared<ReplyButton>(TODAY_WORD, Style::GREEN),
+                make_shared<ReplyButton>(TOMORROW_WORD),
+            },
+            ReplyLane{
+                make_shared<ReplyButton>(NEXT_2_DAYS_WORD),
+                make_shared<ReplyButton>(NEXT_3_DAYS_WORD),
+            },
+            ReplyLane{
+                make_shared<ReplyButton>(STATISTIC_WORD, Style::BLUE),
+                make_shared<ReplyButton>(BACK_WORD, Style::RED),
+            }
         });
+        return global_ctx->bot->send_message(ctx->base_message_parameters);
     }
     
     ptrMessage TaskTrackerHandler::handle(ptrContext ctx) {
@@ -120,8 +117,8 @@ namespace Bot::BotHandler::TaskTracker {
             return TaskTrackerHandler::send_statistic(ctx);
         }
 
-        if (!ctx->global_ctx->task_tracker_cache->contains(ctx->user->id)) {
-            ctx->global_ctx->task_tracker_cache->insert({ctx->user->id, {}});
+        if (!global_ctx->task_tracker_cache->contains(ctx->user->id)) {
+            global_ctx->task_tracker_cache->insert({ctx->user->id, {}});
         }
 
         return DescriptionHandler::to_task_description(ctx, true);
@@ -151,23 +148,23 @@ namespace Bot::BotHandler::TaskTracker {
         const datetime today = (date.has_value() ? date.value() : datetime{});
         const datetime today_start(today.get_year(), today.get_month(), today.get_day(), 0, 0, 0);
         const datetime today_end(today.get_year(), today.get_month(), today.get_day(), 23, 59, 59);
-        const unique_ptr<vector<Task> > new_tasks = ctx->global_ctx->api->task_tracker->get_tasks({
+        const unique_ptr<vector<Task> > new_tasks = global_ctx->api->task_tracker->get_tasks({
             .user_id = ctx->user->id,
             .start_at_lte = today_end,
             .state = TaskState::NEW,
         });
-        const unique_ptr<vector<Task> > in_work_tasks = ctx->global_ctx->api->task_tracker->get_tasks({
+        const unique_ptr<vector<Task> > in_work_tasks = global_ctx->api->task_tracker->get_tasks({
             .user_id = ctx->user->id,
             .start_at_lte = today_end,
             .state = TaskState::IN_WORK,
         });
-        const unique_ptr<vector<Task> > completed_tasks = ctx->global_ctx->api->task_tracker->get_tasks({
+        const unique_ptr<vector<Task> > completed_tasks = global_ctx->api->task_tracker->get_tasks({
             .user_id = ctx->user->id,
             .completed_at_gte = today_start,
             .completed_at_lte = today_end,
             .state = TaskState::COMPLETED,
         });
-        const unique_ptr<vector<Task> > deleted_tasks = ctx->global_ctx->api->task_tracker->get_tasks({
+        const unique_ptr<vector<Task> > deleted_tasks = global_ctx->api->task_tracker->get_tasks({
             .user_id = ctx->user->id,
             .deleted_at_gte = today_start,
             .deleted_at_lte = today_end,
@@ -190,7 +187,7 @@ namespace Bot::BotHandler::TaskTracker {
         for (const Task& task : *deleted_tasks) {
             message_text += get_task_html(*deleted_tasks, task);
         }
-        return ctx->bot->send_message({
+        return global_ctx->bot->send_message({
             .chat_id = ctx->chat->id,
             .text = message_text,
             .reply_message_id = ctx->message->id,
@@ -219,7 +216,7 @@ namespace Bot::BotHandler::TaskTracker {
             }
             inline_keyboard = make_unique<InlineKeyboard>(InlineButtons{button_lane});
         }
-        return ctx->bot->send_message({
+        return global_ctx->bot->send_message({
             .chat_id = ctx->chat->id,
             .text = task.get_text(),
             .inline_keyboard = std::move(inline_keyboard)
@@ -255,7 +252,7 @@ namespace Bot::BotHandler::TaskTracker {
                     : 3
                 );  
             }
-            const unique_ptr<vector<Task>> new_tasks = ctx->global_ctx->api->task_tracker->get_tasks({
+            const unique_ptr<vector<Task>> new_tasks = global_ctx->api->task_tracker->get_tasks({
                 .user_id = ctx->user->id,
                 .start_at_gte = start_at_gte,
                 .start_at_lte = start_at,
@@ -264,7 +261,7 @@ namespace Bot::BotHandler::TaskTracker {
             sort(new_tasks->begin(), new_tasks->end(), [](const Task& a, const Task& b) {
                 return a.title < b.title;
             });
-            const unique_ptr<vector<Task>> in_work_tasks = ctx->global_ctx->api->task_tracker->get_tasks({
+            const unique_ptr<vector<Task>> in_work_tasks = global_ctx->api->task_tracker->get_tasks({
                 .user_id = ctx->user->id,
                 .start_at_gte = start_at_gte,
                 .start_at_lte = start_at,
@@ -309,7 +306,7 @@ namespace Bot::BotHandler::TaskTracker {
                     task.id
                 }.dump(), style));
             }
-            const ptrMessage task_message = ctx->bot->send_message({
+            const ptrMessage task_message = global_ctx->bot->send_message({
                 .chat_id = ctx->chat->id,
                 .text = fmt::format(
                     "<b>{} {}</b>",
@@ -318,7 +315,7 @@ namespace Bot::BotHandler::TaskTracker {
                 ),
                 .inline_keyboard = make_unique<InlineKeyboard>(InlineButtons{button_lane})
             });
-            ctx->db->message->get_by_telegram_message(*task_message);
+            global_ctx->db->message->get_by_telegram_message(*task_message);
 
             string zero_aligment_id = to_string(task.id);
             zero_aligment_id = string(size_of_aligment - zero_aligment_id.size(), '0') + zero_aligment_id;
@@ -335,10 +332,7 @@ namespace Bot::BotHandler::TaskTracker {
         } else {
             result_text = fmt::format("<b>Список задач:</b>\n{}\n<b>Всего задач: {}</b>", result_text, tasks->size());
         }
-        return ctx->bot->send_message({
-            .chat_id = ctx->chat->id,
-            .text = result_text,
-            .reply_message_id = ctx->message->id,
-        });
+        ctx->base_message_parameters.text = result_text;
+        return global_ctx->bot->send_message(ctx->base_message_parameters);
     }
 }

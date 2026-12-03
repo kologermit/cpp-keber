@@ -5,7 +5,6 @@
 
 namespace Bot::BotHandler::Help {
 
-    using Utils::TGBotApi::Bot::SendMessageParameters;
     using Utils::TGBotApi::Types::ptrMessage;
     using pystring::join;
     using std::string;
@@ -67,14 +66,13 @@ namespace Bot::BotHandler::Help {
             "  <code>/help</code>",
         });
         ptrMessage last_message;
-        SendMessageParameters msg_params{.chat_id = ctx->chat->id, .reply_message_id = ctx->message->id};
         if (ctx->access.full || ctx->access.base) {
-            msg_params.text = base_text;
-            last_message = ctx->bot->send_message(msg_params);
+            ctx->base_message_parameters.text = base_text;
+            last_message = global_ctx->bot->send_message(ctx->base_message_parameters);
         }
         if (ctx->access.full || ctx->access.task_tracker) {
-            msg_params.text = task_tracker_text;
-            last_message = ctx->bot->send_message(msg_params);
+            ctx->base_message_parameters.text = task_tracker_text;
+            last_message = global_ctx->bot->send_message(ctx->base_message_parameters);
         }
         return last_message;
     }

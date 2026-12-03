@@ -10,3 +10,4 @@
 !entrypoint.sh
 !check_oauth.py
 !oauth_login.py
+!healthcheck.py

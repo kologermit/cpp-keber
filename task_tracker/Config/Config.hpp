@@ -25,7 +25,6 @@ namespace TaskTracker::Config {
         const string& get_db_name() const noexcept override;
         const string& get_db_user() const noexcept override;
         const string& get_db_password() const noexcept override;
-        const string& get_db_conn_url() const noexcept override;
         const string& get_listen_ip() const noexcept override;
         long long get_listen_port() const noexcept override;
         const string& get_logs_path() const noexcept override;
@@ -42,7 +41,6 @@ namespace TaskTracker::Config {
         string _db_name;
         string _db_user;
         string _db_password;
-        string _db_conn_url;
         string _listen_ip;
         long long _listen_port;
         string _logs_path;

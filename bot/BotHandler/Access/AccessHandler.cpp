@@ -2,7 +2,7 @@
 #include <bot/BotHandler/Menu/MenuHandler.hpp>
 #include <bot/BotHandler/Keys.hpp>
 #include <utils/TGBotApi/Types.hpp>
-#include <fmt/core.h>
+#include <fmt/format.h>
 #include <map>
 #include <algorithm>
 #include <cctype>
@@ -18,7 +18,6 @@ namespace Bot::BotHandler::Access {
     using std::stoi;
     using std::to_string;
     using std::pair;
-    using fmt::format;
     using nlohmann::json;
     using Entity::Access::AccessType;
     using Entity::User::User;
@@ -56,18 +55,15 @@ namespace Bot::BotHandler::Access {
         }
         unique_ptr<User> find_user = nullptr;
         if (ctx->message->text.starts_with("@")) {
-            find_user = ctx->db->user->get_by_username(ctx->message->text.substr(1));
+            find_user = global_ctx->db->user->get_by_username(ctx->message->text.substr(1));
         } else {
-            find_user = ctx->db->user->get_by_id(stoi(ctx->message->text));
+            find_user = global_ctx->db->user->get_by_id(stoi(ctx->message->text));
         }
         if (find_user == nullptr) {
-            return ctx->bot->send_message( {
-                .chat_id = ctx->chat->id,
-                .text = fmt::format(USER_NOT_FOUND_PHRASE, ctx->message->text),
-                .reply_message_id = ctx->message->id,
-            });
+            ctx->base_message_parameters.text = fmt::format(USER_NOT_FOUND_PHRASE, ctx->message->text);
+            return global_ctx->bot->send_message(ctx->base_message_parameters);
         }
-        const auto find_user_access = ctx->db->access->get_by_user_id(find_user->id);
+        const auto find_user_access = global_ctx->db->access->get_by_user_id(find_user->id);
         return send_message_with_access_keyboard(ctx, *find_user, find_user_access);
     }
 
@@ -88,7 +84,7 @@ namespace Bot::BotHandler::Access {
         }) {
             auto [access_type, access_value] = data;
             auto button = make_shared<InlineButton>(
-                format("{} {}", word, (access_value ? SUCCESS_SYMBOL : ERROR_SYMBOL)),
+                fmt::format("{} {}", word, (access_value ? SUCCESS_SYMBOL : ERROR_SYMBOL)),
                 "",
                 json{
                     ACCESS_CALLBACK_NAME,
@@ -100,16 +96,13 @@ namespace Bot::BotHandler::Access {
             );
             buttons.push_back(InlineLane(1, button));
         }
-        return ctx->bot->send_message( {
-            .chat_id = ctx->chat->id,
-            .text = fmt::format(USER_TEMPLATE,
-                    user.name,
-                    user.id,
-                    "@" + user.username
-                ),
-            .reply_message_id = ctx->message->id,
-            .inline_keyboard = make_unique<InlineKeyboard>(std::move(buttons))
-        });
+        ctx->base_message_parameters.text = fmt::format(USER_TEMPLATE,
+            user.name,
+            user.id,
+            "@" + user.username
+        );
+        ctx->base_message_parameters.inline_keyboard = make_unique<InlineKeyboard>(std::move(buttons));
+        return global_ctx->bot->send_message(ctx->base_message_parameters);
     }
 
     ptrMessage AccessHandler::to_access(shared_ptr<BotHandlerContext> ctx) {
@@ -129,15 +122,12 @@ namespace Bot::BotHandler::Access {
         }
 
         ctx->user->screen = UserScreen::ACCESS;
-        ctx->db->user->update(*ctx->user);
+        global_ctx->db->user->update(*ctx->user);
 
-        return ctx->bot->send_message({
-            .chat_id = ctx->chat->id,
-            .text = fmt::format(ACCESS_PHRASE, access_answer),
-            .reply_message_id = ctx->message->id,
-            .reply_keyboard = make_unique<ReplyKeyboard>(ReplyButtons{
-                {make_shared<ReplyButton>(BACK_WORD)}
-            })
+        ctx->base_message_parameters.text = fmt::format(ACCESS_PHRASE, access_answer);
+        ctx->base_message_parameters.reply_keyboard = make_unique<ReplyKeyboard>(ReplyButtons{
+            {make_shared<ReplyButton>(BACK_WORD)}
         });
+        return global_ctx->bot->send_message(ctx->base_message_parameters);
     }
 }

@@ -44,11 +44,8 @@ namespace Bot::BotHandler::GetTasks {
     ptrMessage GetTasksHandler::handle(ptrContext ctx) {
         vector<string> words = split(ctx->message->text, " ");
         if (words.size() > 3) {
-            return ctx->bot->send_message({
-                .chat_id = ctx->chat->id,
-                .text = "Указано неверное количество параметров",
-                .reply_message_id = ctx->message->id,
-            });
+            ctx->base_message_parameters.text = "Указано неверное количество параметров";
+            return global_ctx->bot->send_message(ctx->base_message_parameters);
         }
 
         datetime date;
@@ -56,12 +53,11 @@ namespace Bot::BotHandler::GetTasks {
             try {
                 date = datetime::parse(DATE_FORMAT, words[1]);
             } catch (const std::exception& e) {
-                return ctx->bot->send_message({
-                    .chat_id = ctx->chat->id,
-                    .text = fmt::format("Неверный формат даты. Используйте YYYY-MM-DD ({})",
-                        date.to_string(DATE_FORMAT)),
-                    .reply_message_id = ctx->message->id,
-                });
+                ctx->base_message_parameters.text = fmt::format(
+                    "Неверный формат даты. Используйте YYYY-MM-DD ({})",
+                    date.to_string(DATE_FORMAT)
+                );
+                return global_ctx->bot->send_message(ctx->base_message_parameters);
             }
         }
         
@@ -87,11 +83,8 @@ namespace Bot::BotHandler::GetTasks {
                 if (it != string_to_state.end()) {
                     states.insert(it->second);
                 } else {
-                    return ctx->bot->send_message({
-                        .chat_id = ctx->chat->id,
-                        .text = "Указано неправильное состояние задачи: " + state_str,
-                        .reply_message_id = ctx->message->id,
-                    });
+                    ctx->base_message_parameters.text = "Указано неправильное состояние задачи: " + state_str;
+                    return global_ctx->bot->send_message(ctx->base_message_parameters);
                 }
             }
         }
@@ -112,7 +105,7 @@ namespace Bot::BotHandler::GetTasks {
                 params.start_at_gte = start;
                 params.start_at_lte = end;
             }
-            unique_ptr<vector<Task> > result = ctx->global_ctx->api->task_tracker->get_tasks(params);
+            unique_ptr<vector<Task> > result = global_ctx->api->task_tracker->get_tasks(params);
             tasks.insert(tasks.end(), result->begin(), result->end());
         }
 

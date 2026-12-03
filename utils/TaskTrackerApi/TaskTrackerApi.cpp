@@ -1,5 +1,5 @@
 #include <utils/TaskTrackerApi/TaskTrackerApi.hpp>
-#include <fmt/core.h>
+#include <fmt/format.h>
 
 namespace Utils::TaskTrackerApi {
     using std::make_unique;

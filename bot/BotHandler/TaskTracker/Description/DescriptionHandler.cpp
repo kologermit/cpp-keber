@@ -2,7 +2,7 @@
 #include <bot/BotHandler/TaskTracker/TaskTrackerHandler.hpp>
 #include <bot/BotHandler/TaskTracker/StartAt/StartAtHandler.hpp>
 #include <bot/BotHandler/Keys.hpp>
-#include <fmt/core.h>
+#include <fmt/format.h>
 
 namespace Bot::BotHandler::TaskTracker::Description {
     using std::shared_ptr;
@@ -23,7 +23,7 @@ namespace Bot::BotHandler::TaskTracker::Description {
     bool DescriptionHandler::check(ptrContext ctx) {
         return (ctx->access.full || ctx->access.task_tracker)
             && ctx->user->screen == UserScreen::ADD_TASK_DESCRIPTION
-            && ctx->global_ctx->task_tracker_cache->contains(ctx->user->id);
+            && global_ctx->task_tracker_cache->contains(ctx->user->id);
     }
 
     ptrMessage DescriptionHandler::handle(ptrContext ctx) {
@@ -35,18 +35,16 @@ namespace Bot::BotHandler::TaskTracker::Description {
 
     ptrMessage DescriptionHandler::to_task_description(ptrContext ctx, bool save_title) {
         ctx->user->screen = UserScreen::ADD_TASK_DESCRIPTION;
-        ctx->db->user->update(*ctx->user);
+        global_ctx->db->user->update(*ctx->user);
         if (save_title) {
-            ctx->global_ctx->task_tracker_cache->operator[](ctx->user->id).title = ctx->message->text;
+            global_ctx->task_tracker_cache->operator[](ctx->user->id).title = ctx->message->text;
         }
-        return ctx->bot->send_message({
-            .chat_id = ctx->chat->id,
-            .text = fmt::format("Записал название: <i>{}</i>\n\n<b>Введи описание:</b>", ctx->message->text),
-            .reply_message_id = ctx->message->id,
-            .reply_keyboard = make_unique<ReplyKeyboard>(ReplyKeyboard(ReplyButtons{
-                ReplyLane{make_shared<ReplyButton>(EMPTY_WORD)},
-                ReplyLane{make_shared<ReplyButton>(BACK_WORD)},
-            }))
-        });
+        ctx->base_message_parameters.text = fmt::format(
+            "Записал название: <i>{}</i>\n\n<b>Введи описание:</b>", ctx->message->text);
+        ctx->base_message_parameters.reply_keyboard = make_unique<ReplyKeyboard>(ReplyKeyboard(ReplyButtons{
+            ReplyLane{make_shared<ReplyButton>(EMPTY_WORD)},
+            ReplyLane{make_shared<ReplyButton>(BACK_WORD)},
+        }));
+        return global_ctx->bot->send_message(ctx->base_message_parameters);
     }
 }

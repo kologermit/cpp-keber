@@ -1,4 +1,6 @@
 #include <bot/HTTPHandler/Message/PATCHMessageHandler.hpp>
+#include <bot/GlobalContext.hpp>
+#include <utils/TGBotApi/JSONKeys.hpp>
 
 namespace Bot::HTTPHandler::Message {
 
@@ -8,9 +10,9 @@ namespace Bot::HTTPHandler::Message {
     using Utils::TGBotApi::JSONKeys::MESSAGE_ID_KEY;
     using Utils::TGBotApi::JSONKeys::TEXT_KEY;
     using Utils::TGBotApi::JSONKeys::CAPTION_KEY;
-    using Utils::HTTPServer::Handler::RequestHandlerMethod;
-    using Utils::HTTPServer::Handler::Param;
-    using Utils::HTTPServer::Handler::ParamType;
+    using Utils::HTTPServer::RequestHandlerMethod;
+    using Utils::HTTPServer::Param;
+    using Utils::HTTPServer::ParamType;
 
     const HandlerSignature& PATCHMessageHandler::get_signature() const noexcept {
         static const HandlerSignature signature{
@@ -32,13 +34,13 @@ namespace Bot::HTTPHandler::Message {
     json PATCHMessageHandler::handle(ptrContext ctx) {
         json json_body = ctx->json_body.value();
         if (json_body.contains(TEXT_KEY)) {
-            return ctx->global_ctx->bot->edit_text(
+            return global_ctx->bot->edit_text(
                 json_body[CHAT_TELEGRAM_ID_KEY].get<long long>(),
                 json_body[MESSAGE_ID_KEY].get<long long>(),
                 json_body[TEXT_KEY].get<string>()
             )->id;
         } else if (json_body.contains(CAPTION_KEY)) {
-            return ctx->global_ctx->bot->edit_caption(
+            return global_ctx->bot->edit_caption(
                 json_body[CHAT_TELEGRAM_ID_KEY].get<long long>(),
                 json_body[MESSAGE_ID_KEY].get<long long>(),
                 json_body[CAPTION_KEY].get<string>()

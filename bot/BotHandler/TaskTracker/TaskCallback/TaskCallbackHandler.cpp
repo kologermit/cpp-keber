@@ -28,23 +28,20 @@ namespace Bot::BotHandler::TaskTracker::TaskCallback {
             && data[0].get<string>() == TASK_TRACKER_CALLBACK_HANDLER_NAME;
     }
     ptrMessage TaskCallbackHandler::handle(ptrContext ctx) {
-        ctx->bot->answer_callback_query(ctx->callback->id);
+        global_ctx->bot->answer_callback_query(ctx->callback->id);
         const json data = json::parse(ctx->callback->data);
         string button = data[1].get<string>();
         long long task_id = data[2].get<long long>();
-        unique_ptr<Task> task = ctx->global_ctx->api->task_tracker->get_task(task_id, ctx->callback->user_id);
+        unique_ptr<Task> task = global_ctx->api->task_tracker->get_task(task_id, ctx->callback->user_id);
         if (task == nullptr) {
-            return ctx->bot->send_message({
-                .chat_id = ctx->chat->id,
-                .text = fmt::format("<b>{} Задача {} не найдена!</b>", ERROR_SYMBOL, task_id),
-                .reply_message_id = ctx->message->id,
-            });
+            ctx->base_message_parameters.text = fmt::format("<b>{} Задача {} не найдена!</b>", ERROR_SYMBOL, task_id);
+            return global_ctx->bot->send_message(ctx->base_message_parameters);
         }
 
         unique_ptr<Task> new_task;
 
         if (button == COMPLETE_SYMBOL || button == DELETED_SYMBOL || button == IN_WORK_SYMBOL || button == NEW_SYMBOL) {
-            new_task = ctx->global_ctx->api->task_tracker->patch_task(
+            new_task = global_ctx->api->task_tracker->patch_task(
                 task->id,
                 task->user_id,
                 nullopt,
@@ -60,7 +57,7 @@ namespace Bot::BotHandler::TaskTracker::TaskCallback {
         } else if (button == ONE_SYMBOL || button == TWO_SYMBOL) {
             datetime start_at;
             start_at.add_days(button == ONE_SYMBOL ? 1 : 2);
-            new_task = ctx->global_ctx->api->task_tracker->patch_task(
+            new_task = global_ctx->api->task_tracker->patch_task(
                 task->id,
                 task->user_id,
                 nullopt,
@@ -71,7 +68,7 @@ namespace Bot::BotHandler::TaskTracker::TaskCallback {
             new_task = std::move(task);
         }
 
-        return ctx->bot->edit_text(
+        return global_ctx->bot->edit_text(
             ctx->chat->id,
             ctx->message->id,
             new_task->get_text()

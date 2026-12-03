@@ -1,13 +1,15 @@
 #include <bot/HTTPHandler/User/GETUserHandler.hpp>
+#include <bot/GlobalContext.hpp>
 
 namespace Bot::HTTPHandler::User {
+    using std::nullopt;
     using std::vector;
     using std::unique_ptr;
     using Bot::Entity::User::User;
     using Bot::Entity::User::map_user_screen_to_string;
-    using Utils::HTTPServer::Handler::Param;
-    using Utils::HTTPServer::Handler::ParamType;
-    using Utils::HTTPServer::Handler::RequestHandlerMethod;
+    using Utils::HTTPServer::Param;
+    using Utils::HTTPServer::ParamType;
+    using Utils::HTTPServer::RequestHandlerMethod;
 
     const HandlerSignature& GETUserHandler::get_signature() const noexcept {
         static const HandlerSignature signature{
@@ -24,7 +26,7 @@ namespace Bot::HTTPHandler::User {
 
     json GETUserHandler::handle(ptrContext ctx) {
         const long long id = ctx->ll_params["id"];
-        const unique_ptr<User> user = ctx->db->user->get_by_id(id, true);
+        const unique_ptr<User> user = global_ctx->db->user->get_by_id(id, true);
 
         if (user == nullptr) {
             return nullptr;

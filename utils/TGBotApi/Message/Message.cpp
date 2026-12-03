@@ -1,7 +1,7 @@
 #include <utils/TGBotApi/Message/Message.hpp>
 #include <utils/TGBotApi/Chat/Chat.hpp>
 #include <utils/TGBotApi/JSONKeys.hpp>
-#include <fmt/core.h>
+#include <fmt/format.h>
 
 namespace Utils::TGBotApi::Message {
 
@@ -21,7 +21,6 @@ namespace Utils::TGBotApi::Message {
     using Utils::TGBotApi::JSONKeys::PHOTO_KEY;
     using Utils::TGBotApi::JSONKeys::TEXT_KEY;
     using Utils::TGBotApi::JSONKeys::VIDEO_KEY;
-    using fmt::format;
     using std::make_unique, std::move;
 
     Message::Message(const json& json_message):
@@ -65,7 +64,7 @@ namespace Utils::TGBotApi::Message {
     ),
     file_name(
         json_message.contains(DOCUMENT_KEY) ? string(json_message[DOCUMENT_KEY][FILE_NAME_KEY])
-        : json_message.contains(PHOTO_KEY) ? format(
+        : json_message.contains(PHOTO_KEY) ? fmt::format(
             "{}_{}.jpg",
             json_message[FROM_KEY][ID_KEY].get<long long>(),
             json_message[MESSAGE_ID_KEY].get<long long>()

@@ -43,7 +43,7 @@ set(DEPS_STATICS
     ${CMAKE_SOURCE_DIR}/build/_deps/minizip-ng/build/libminizip.a
     ${CMAKE_SOURCE_DIR}/build/_deps/zlib-ng/build/libz.a
     ${CMAKE_SOURCE_DIR}/build/_deps/pystring/build/${CMAKE_BUILD_TYPE}/libpystring.a
-    ${CMAKE_SOURCE_DIR}/build/_deps/redis-plus-plus/build/libredis++.a
+    ${CMAKE_SOURCE_DIR}/build/_deps/redis-plus-plus/build/${CMAKE_BUILD_TYPE}/libredis++.a
     ${CMAKE_SOURCE_DIR}/build/_deps/hiredis/build/libhiredis.a
     PostgreSQL::PostgreSQL
 )
@@ -63,7 +63,7 @@ set(DEPS_PATHS
     ${CMAKE_SOURCE_DIR}/build/_deps/redis-plus-plus/src/sw/redis++/cxx17
     ${CMAKE_SOURCE_DIR}/build/_deps/redis-plus-plus/src
     ${CMAKE_SOURCE_DIR}/build/_deps/redis-plus-plus/src/sw/redis++/no_tls
-    ${CMAKE_SOURCE_DIR}/build/_deps/redis-plus-plus/build/src
+    ${CMAKE_SOURCE_DIR}/build/_deps/redis-plus-plus/build/${CMAKE_BUILD_TYPE}/src
     ${CMAKE_SOURCE_DIR}/build/_deps
     ${CMAKE_SOURCE_DIR}
 )

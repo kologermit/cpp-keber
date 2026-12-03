@@ -2,8 +2,8 @@
 
 #include <bot/BotHandler/InterfaceBotHandler.hpp>
 
-namespace Bot::BotHandler::YouTube::Media {
-    struct MediaCallbackHandler : InterfaceBotHandler {
+namespace Bot::BotHandler::YouTube {
+    struct YouTubeCallbackHandler : InterfaceBotHandler {
         const string& get_name() const noexcept override;
         bool check(shared_ptr<BotHandlerContext> ctx) override;
         ptrMessage handle(shared_ptr<BotHandlerContext> ctx) override;

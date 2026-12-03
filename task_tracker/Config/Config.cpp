@@ -1,6 +1,6 @@
 #include <task_tracker/Config/Config.hpp>
 #include <utils/Config/ConfigParser.hpp>
-#include <fmt/core.h>
+#include <fmt/format.h>
 #include <stdexcept>
 #include <vector>
 
@@ -70,14 +70,6 @@ namespace TaskTracker::Config {
         auto result = parse_config(argc, argv, _arguments);
         _exception = result.first;
         _is_help = result.second;
-        _db_conn_url = fmt::format(
-            "host={} port={} dbname={} user={} password={}",
-            _db_host,
-            _db_port,
-            _db_name,
-            _db_user,
-            _db_password
-        );
         _help = get_help_by_vector_arguments("cpp-keber-task-tracker", _arguments);
     }
 
@@ -117,10 +109,6 @@ namespace TaskTracker::Config {
 
     const string& Config::get_db_password() const noexcept {
         return _db_password;
-    }
-
-    const string& Config::get_db_conn_url() const noexcept {
-        return _db_conn_url;
     }
 
     const string& Config::get_listen_ip() const noexcept {

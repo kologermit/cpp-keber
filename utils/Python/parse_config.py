@@ -28,7 +28,7 @@ def parse_config_to_exec(args: dict[str, dict[str, str|bool]]) -> str:
         print()
         print(f'--{env_file}=env.json Файл с переменными')
         for arg, data in args.items():
-            if arg == project_summary or data.get(required, None) == False: continue
+            if arg == project_summary: continue
             print(f'\n--{arg}=text {data[summary]}')
         exit()
 

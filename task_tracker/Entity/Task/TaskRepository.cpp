@@ -16,7 +16,7 @@ namespace TaskTracker::Entity::Task {
     using Utils::Entity::DELETED_AT_COLUMN;
 
     #ifndef NDEBUG
-    using Utils::Logger::get_logger;
+    using Utils::Logger::logger;
     #endif
 
     struct ParamAndColumnAndSymbol {
@@ -97,7 +97,7 @@ namespace TaskTracker::Entity::Task {
         );
 
         #ifndef NDEBUG
-        get_logger()->debug("SQL_QUERY", sql_query, __FILE__, __LINE__);
+        logger->debug("SQL_QUERY", sql_query, __FILE__, __LINE__);
         #endif
 
         const result res = tx.exec(sql_query);

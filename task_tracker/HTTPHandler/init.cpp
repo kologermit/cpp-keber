@@ -14,8 +14,8 @@ namespace TaskTracker::HTTPHandler {
     using TaskTracker::HTTPHandler::Task::GETTaskHandler;
     using TaskTracker::HTTPHandler::Task::GETTaskByUserHandler;
 
-    void init_server(IServer& server) {
-        server.add_handlers(vector<IServer::ptrIHandler>{
+    void init_server(InterfaceServer& server) {
+        server.add_handlers(vector<InterfaceServer::ptrIHandler>{
             make_shared<POSTTaskHandler>(),
             make_shared<PATCHTaskHandler>(),
             make_shared<GETTaskHandler>(),

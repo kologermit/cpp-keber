@@ -12,11 +12,7 @@ namespace Bot::BotHandler::NotFound {
     }
 
     ptrMessage NotFoundHandler::handle(shared_ptr<BotHandlerContext> ctx) {
-        return ctx->bot->send_message({
-            .chat_id = ctx->chat->id,
-            .text = NOT_UNDERSTAND_PHRASE,
-            .reply_message_id = ctx->message->id,
-        });
+        ctx->base_message_parameters.text = NOT_UNDERSTAND_PHRASE;
+        return global_ctx->bot->send_message(ctx->base_message_parameters);
     }
-
 }

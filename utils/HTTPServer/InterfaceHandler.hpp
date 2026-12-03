@@ -6,8 +6,9 @@
 #include <string>
 #include <memory>
 #include <vector>
+#include <utils/HTTPServer/HandlerContext.hpp>
 
-namespace Utils::HTTPServer::Handler {
+namespace Utils::HTTPServer {
 
     using std::string;
     using std::shared_ptr;
@@ -48,7 +49,6 @@ namespace Utils::HTTPServer::Handler {
         vector<Param> body_params = {};
     };
 
-    template <typename HandlerContext>
     struct InterfaceHandler {
         using ptrContext = shared_ptr<HandlerContext>;
         virtual ~InterfaceHandler() = default;
@@ -59,7 +59,7 @@ namespace Utils::HTTPServer::Handler {
 }
 
 namespace std {
-    using Utils::HTTPServer::Handler::RequestHandlerMethod;
+    using Utils::HTTPServer::RequestHandlerMethod;
 
     inline const string& to_string(RequestHandlerMethod method) {
         static const map<RequestHandlerMethod, string> m{

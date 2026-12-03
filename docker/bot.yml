@@ -29,6 +29,9 @@ services:
       - DB_NAME=${POSTGRES_DB}
       - DB_USER=${BOT_USER}
       - DB_PASSWORD=${BOT_PASSWORD}
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
       - LISTEN_IP=0.0.0.0
       - LISTEN_PORT=8080
       - YOUTUBE_API_URL=http://youtube-api:8080

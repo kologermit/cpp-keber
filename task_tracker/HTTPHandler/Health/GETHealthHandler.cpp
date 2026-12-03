@@ -1,7 +1,7 @@
 #include <task_tracker/HTTPHandler/Health/GETHealthHandler.hpp>
 
 namespace TaskTracker::HTTPHandler::Health {
-    using Utils::HTTPServer::Handler::RequestHandlerMethod;
+    using Utils::HTTPServer::RequestHandlerMethod;
 
     const HandlerSignature& GETHealthHandler::get_signature() const noexcept {
         static const HandlerSignature signature{

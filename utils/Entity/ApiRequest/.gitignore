@@ -1,6 +1,0 @@
-*
-!.gitignore
-!ApiRequest.hpp
-!InterfaceApiRequestRepository.hpp
-!ApiRequestRepository.hpp
-!ApiRequestRepository.cpp

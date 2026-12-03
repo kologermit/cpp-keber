@@ -11,7 +11,7 @@ namespace Utils::UUID4 {
 using std::string;
 
 #ifndef NDEBUG
-using Utils::Logger::get_logger;
+using Utils::Logger::logger;
 #endif
 
 string generate_str() {
@@ -22,7 +22,7 @@ string generate_str() {
     uuid_unparse(uuid, uuid_str);
 
     #ifndef NDEBUG
-    get_logger()->debug("UUID", uuid_str, __FILE__, __LINE__);
+    logger->debug("UUID", uuid_str, __FILE__, __LINE__);
     #endif
     
     return string(uuid_str);

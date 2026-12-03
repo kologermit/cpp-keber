@@ -1,5 +1,5 @@
 #include <utils/TGBotApi/Query/Query.hpp>
-#include <fmt/core.h>
+#include <fmt/format.h>
 #include <fstream>
 #include <stdexcept>
 
@@ -18,7 +18,7 @@ namespace Utils::TGBotApi::Query {
     using httplib::UploadFormDataItems;
 
     #ifndef NDEBUG
-    using Utils::Logger::get_logger;
+    using Utils::Logger::logger;
     #endif
 
     Query::Query(string_view token, string_view telegram_api_url):
@@ -53,25 +53,25 @@ namespace Utils::TGBotApi::Query {
         );
 
         #ifndef NDEBUG
-        get_logger()->debug("Method", (
+        logger->debug("Method", (
             method == QueryMethod::GET ? "GET"
             : method == QueryMethod::POST ? "POST"
             : "UNKNOWN"
         ), __FILE__, __LINE__);
-        get_logger()->debug("ApiUrl", _telegram_api_url, __FILE__, __LINE__);
-        get_logger()->debug("Path", path, __FILE__, __LINE__);
-        get_logger()->debug("Result_path", result_path, __FILE__, __LINE__);
-        get_logger()->debug("Params_is_empty", to_string(params.empty()), __FILE__, __LINE__);
+        logger->debug("ApiUrl", _telegram_api_url, __FILE__, __LINE__);
+        logger->debug("Path", path, __FILE__, __LINE__);
+        logger->debug("Result_path", result_path, __FILE__, __LINE__);
+        logger->debug("Params_is_empty", to_string(params.empty()), __FILE__, __LINE__);
         for (const auto&[param, value] : params) {
-            get_logger()->debug("Params", param + " : " + value, __FILE__, __LINE__);
+            logger->debug("Params", param + " : " + value, __FILE__, __LINE__);
         }
-        get_logger()->debug("Headers_is_empty", to_string(headers.empty()), __FILE__, __LINE__);
+        logger->debug("Headers_is_empty", to_string(headers.empty()), __FILE__, __LINE__);
         for (const auto&[header, value] : headers) {
-            get_logger()->debug("Headers", header + " : " + value, __FILE__, __LINE__);
+            logger->debug("Headers", header + " : " + value, __FILE__, __LINE__);
         }
-        get_logger()->debug("Files_is_empty", to_string(files.empty()), __FILE__, __LINE__);
+        logger->debug("Files_is_empty", to_string(files.empty()), __FILE__, __LINE__);
         for (auto file : files) {
-            get_logger()->debug("Files", fmt::format(
+            logger->debug("Files", fmt::format(
                 "name={}; filename={}; filepath={}; content_type={}",
                 file.name,
                 file.filename,
@@ -123,7 +123,7 @@ namespace Utils::TGBotApi::Query {
 
         #ifndef NDEBUG
         if (!result->body.empty() && result->body[0] == '{') {
-            get_logger()->debug("Body", result->body, __FILE__, __LINE__);
+            logger->debug("Body", result->body, __FILE__, __LINE__);
         }
         #endif
 

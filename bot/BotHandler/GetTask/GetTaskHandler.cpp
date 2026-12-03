@@ -30,20 +30,14 @@ namespace Bot::BotHandler::GetTask {
         try {
             task_id = stoll(words[1]);
         } catch (const exception& exc) {
-            return ctx->bot->send_message({
-                .chat_id = ctx->chat->id,
-                .text = fmt::format("Не получилось определить id {}. Ошибка {}", words[1], exc.what()),
-                .reply_message_id = ctx->message->id,
-            });
+            ctx->base_message_parameters.text = fmt::format("Не получилось определить id {}. Ошибка {}", words[1], exc.what());
+            return global_ctx->bot->send_message(ctx->base_message_parameters);
         }
 
-        unique_ptr<Task> task = ctx->global_ctx->api->task_tracker->get_task(task_id, ctx->user->id);
+        unique_ptr<Task> task = global_ctx->api->task_tracker->get_task(task_id, ctx->user->id);
         if (task == nullptr) {
-            return ctx->bot->send_message({
-                .chat_id = ctx->chat->id,
-                .text = "Задача не найдена",
-                .reply_message_id = ctx->message->id,
-            });
+            ctx->base_message_parameters.text = "Задача не найдена";
+            return global_ctx->bot->send_message(ctx->base_message_parameters);
         }
 
         return TaskTrackerHandler::send_task(ctx, *task);
